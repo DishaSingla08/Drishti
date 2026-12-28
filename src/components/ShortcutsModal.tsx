@@ -15,27 +15,111 @@ interface ShortcutsModalProps {
 }
 
 const SHORTCUTS = [
-  { keys: "Tab / Shift + Tab", spokenKeys: "Tab and Shift Tab", desc: "Move cleanly between every control — Voice Guide reads each one aloud" },
-  { keys: "G", spokenKeys: "G", desc: "Toggle built-in Voice Guide on or off" },
-  { keys: "I", spokenKeys: "I", desc: "Where Am I? Speaks current section, focused control, and next or previous item" },
-  { keys: "E", spokenKeys: "E", desc: "Jump keyboard focus straight into the Interactive Chart Explorer" },
-  { keys: "Arrow Keys", spokenKeys: "Arrow keys", desc: "Jump between regions in Smart Mode, or move audio cursor in Free Mode" },
-  { keys: "N / P (or ] / [)", spokenKeys: "N or P", desc: "Step to Next or Previous region in guided walkthrough order" },
-  { keys: "Shift + Arrow", spokenKeys: "Shift plus Arrow keys", desc: "Move cursor in larger steps in Free Mode" },
-  { keys: "Enter", spokenKeys: "Enter", desc: "Read full description and connections of the focused region" },
-  { keys: "Space", spokenKeys: "Space", desc: "Play or stop the Audio Tour, or activate the focused button" },
-  { keys: "M", spokenKeys: "M", desc: "Toggle between Smart Jump Mode and Free Cursor Mode" },
-  { keys: "S", spokenKeys: "S", desc: "Read the AI summary aloud" },
-  { keys: "T", spokenKeys: "T", desc: "Run Left to Center to Right headphone stereo test" },
-  { keys: "U", spokenKeys: "U", desc: "Open file picker to upload a chart or diagram image" },
-  { keys: "1 / 2 / 3 / 4", spokenKeys: "1, 2, 3, or 4", desc: "Generate random Line Chart, Bar Chart, Pie Chart, or Flowchart for testing" },
-  { keys: "R", spokenKeys: "R", desc: "Re-analyze the current image with Gemini AI" },
-  { keys: "C / D", spokenKeys: "C or D", desc: "Copy or download plain-text Braille-friendly transcript" },
-  { keys: "Q / Shift + Q", spokenKeys: "Q, or Shift plus Q", desc: "Focus AI question box, or ask using your microphone" },
-  { keys: "V", spokenKeys: "V", desc: "Toggle visual bounding-box overlay" },
-  { keys: "Ctrl + V", spokenKeys: "Control plus V", desc: "Paste any chart screenshot from your clipboard" },
-  { keys: "Esc", spokenKeys: "Escape", desc: "Immediately silence all music and speech, or close dialogs" },
-  { keys: "H / Shift + H", spokenKeys: "H to open, Shift plus H to close", desc: "Open or close this voice-guided keyboard shortcuts menu" },
+  {
+    keys: "Tab / Shift + Tab",
+    spokenText: "Press Tab to move to the next control, or Shift plus Tab to go back. Voice Guide reads each one aloud.",
+    desc: "Move cleanly between every control — Voice Guide reads each one aloud",
+  },
+  {
+    keys: "G",
+    spokenText: "Press G key to turn the built-in Voice Guide on or off.",
+    desc: "Toggle built-in Voice Guide on or off",
+  },
+  {
+    keys: "I",
+    spokenText: "Press I key to hear where you are, which control is focused, and what comes next or before.",
+    desc: "Where Am I? Speaks current section, focused control, and next or previous item",
+  },
+  {
+    keys: "E",
+    spokenText: "Press E key to jump straight into the Interactive Chart Explorer.",
+    desc: "Jump keyboard focus straight into the Interactive Chart Explorer",
+  },
+  {
+    keys: "Arrow Keys",
+    spokenText: "Press Arrow keys to jump between regions in Smart Mode, or move the audio cursor smoothly in Free Mode.",
+    desc: "Jump between regions in Smart Mode, or move audio cursor in Free Mode",
+  },
+  {
+    keys: "N / P (or ] / [)",
+    spokenText: "Press N key to move to the next region, or P key to move to the previous region in guided walkthrough order.",
+    desc: "Step to Next or Previous region in guided walkthrough order",
+  },
+  {
+    keys: "Shift + Arrow",
+    spokenText: "Press Shift plus Arrow keys to move the cursor in larger steps in Free Mode.",
+    desc: "Move cursor in larger steps in Free Mode",
+  },
+  {
+    keys: "Enter",
+    spokenText: "Press Enter key to hear the full description and connections of the focused region.",
+    desc: "Read full description and connections of the focused region",
+  },
+  {
+    keys: "Space",
+    spokenText: "Press Space bar to play or stop the musical Audio Tour, or to activate the focused button.",
+    desc: "Play or stop the Audio Tour, or activate the focused button",
+  },
+  {
+    keys: "M",
+    spokenText: "Press M key to switch between Smart Jump Mode and Free Cursor Mode.",
+    desc: "Toggle between Smart Jump Mode and Free Cursor Mode",
+  },
+  {
+    keys: "S",
+    spokenText: "Press S key to hear the AI summary read aloud.",
+    desc: "Read the AI summary aloud",
+  },
+  {
+    keys: "T",
+    spokenText: "Press T key to run the Left, Center, and Right headphone stereo test.",
+    desc: "Run Left to Center to Right headphone stereo test",
+  },
+  {
+    keys: "U",
+    spokenText: "Press U key to open the file picker and upload a chart or diagram image.",
+    desc: "Open file picker to upload a chart or diagram image",
+  },
+  {
+    keys: "1 / 2 / 3 / 4",
+    spokenText: "Press 1 for a random Line Chart, 2 for a Bar Chart, 3 for a Pie Chart, or 4 for a Flowchart.",
+    desc: "Generate random Line Chart, Bar Chart, Pie Chart, or Flowchart for testing",
+  },
+  {
+    keys: "R",
+    spokenText: "Press R key to re-analyze the current image with Gemini AI.",
+    desc: "Re-analyze the current image with Gemini AI",
+  },
+  {
+    keys: "C / D",
+    spokenText: "Press C key to copy the plain-text transcript, or D key to download it.",
+    desc: "Copy or download plain-text Braille-friendly transcript",
+  },
+  {
+    keys: "Q / Shift + Q",
+    spokenText: "Press Q key to type a question for Gemini AI, or Shift plus Q to ask using your microphone.",
+    desc: "Focus AI question box, or ask using your microphone",
+  },
+  {
+    keys: "V",
+    spokenText: "Press V key to show or hide the visual bounding-box overlay.",
+    desc: "Toggle visual bounding-box overlay",
+  },
+  {
+    keys: "Ctrl + V",
+    spokenText: "Press Control plus V to paste any chart screenshot from your clipboard.",
+    desc: "Paste any chart screenshot from your clipboard",
+  },
+  {
+    keys: "Esc",
+    spokenText: "Press Escape key to immediately silence all music and speech, or close open menus.",
+    desc: "Immediately silence all music and speech, or close dialogs",
+  },
+  {
+    keys: "H / Shift + H",
+    spokenText: "Press H key to open the shortcut keys popup menu, and press Shift plus H to close it.",
+    desc: "Open or close this voice-guided keyboard shortcuts menu",
+  },
 ];
 
 export function ShortcutsModal({
@@ -59,7 +143,7 @@ export function ShortcutsModal({
     (index: number) => {
       const s = SHORTCUTS[index];
       if (!s) return;
-      const line = `${index + 1} of ${SHORTCUTS.length}. ${s.spokenKeys}: ${s.desc}`;
+      const line = s.spokenText;
       const progressPan = SHORTCUTS.length > 1 ? index / (SHORTCUTS.length - 1) : 0.5;
       sonification.playFocusTick(progressPan, settingsRef.current);
       onAnnounce(line);
@@ -105,7 +189,7 @@ export function ShortcutsModal({
     // Move keyboard focus directly onto the dialog container itself (not the Close button)
     const timer = setTimeout(() => {
       dialogRef.current?.focus();
-      const intro = `Keyboard shortcuts guide opened. ${SHORTCUTS.length} shortcuts available. Press Down Arrow for the next instruction, Up Arrow for the previous instruction, or Shift plus H to close.`;
+      const intro = "Keyboard shortcuts guide opened. Press Down Arrow to hear each shortcut, Up Arrow to go back, or Shift plus H to close.";
       onAnnounce(intro);
       speakText(intro, { ...settingsRef.current, muted: false }, { interrupt: true });
     }, 30);
@@ -147,7 +231,7 @@ export function ShortcutsModal({
         setActiveIndex((prev) => {
           if (prev >= SHORTCUTS.length - 1) {
             sonification.playBoundaryTick(0.95, settingsRef.current, true);
-            const endMsg = `End of shortcuts menu. That was the last instruction, ${SHORTCUTS.length} of ${SHORTCUTS.length}. Press Up Arrow to go back, Home to start over, or Shift plus H to close.`;
+            const endMsg = "You have reached the end of the shortcuts menu. Press Up Arrow to go back, Home to start from the beginning, or Shift plus H to close.";
             onAnnounce(endMsg);
             speakText(endMsg, { ...settingsRef.current, muted: false }, { interrupt: true });
             return prev;
@@ -194,7 +278,7 @@ export function ShortcutsModal({
         const last = SHORTCUTS.length - 1;
         setActiveIndex(last);
         const s = SHORTCUTS[last];
-        const msg = `End of shortcuts menu. ${last + 1} of ${SHORTCUTS.length}. ${s.spokenKeys}: ${s.desc}. Press Shift plus H to close.`;
+        const msg = `${s.spokenText} You have reached the end of the shortcuts menu.`;
         onAnnounce(msg);
         speakText(msg, { ...settingsRef.current, muted: false }, { interrupt: true });
         return;
