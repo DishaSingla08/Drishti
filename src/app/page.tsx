@@ -672,8 +672,13 @@ export default function HomePage() {
         } else {
           qaInputRef.current?.focus();
         }
-      } else if (k === "h" || e.key === "?") {
+      } else if (k === "h" && !e.shiftKey) {
         e.preventDefault();
+        suppressFocusSpeechUntilRef.current = performance.now() + 1200;
+        setShortcutsOpen(true);
+      } else if (e.key === "?") {
+        e.preventDefault();
+        suppressFocusSpeechUntilRef.current = performance.now() + 1200;
         setShortcutsOpen(true);
       }
     };
@@ -1020,6 +1025,9 @@ export default function HomePage() {
       <ShortcutsModal
         open={shortcutsOpen}
         onClose={() => setShortcutsOpen(false)}
+        settings={settings}
+        onAnnounce={announce}
+        suppressFocusSpeechRef={suppressFocusSpeechUntilRef}
       />
     </div>
   );

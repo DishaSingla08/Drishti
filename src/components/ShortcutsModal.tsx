@@ -1,55 +1,219 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { X, Keyboard } from "lucide-react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { X, Keyboard, Volume2 } from "lucide-react";
+import type { AudioSettings } from "@/types/scene";
+import { speakText, stopSpeaking } from "@/lib/speech";
+import { sonification } from "@/lib/sonification";
 
 interface ShortcutsModalProps {
   open: boolean;
   onClose: () => void;
+  settings: AudioSettings;
+  onAnnounce: (msg: string) => void;
+  suppressFocusSpeechRef?: React.MutableRefObject<number>;
 }
 
 const SHORTCUTS = [
-  { keys: "Tab / Shift + Tab", desc: "Move cleanly between every control — Voice Guide reads each one aloud" },
-  { keys: "G", desc: "Toggle built-in Voice Guide on/off (reads buttons & sections as you Tab)" },
-  { keys: "I", desc: "Where Am I? Speaks current section, focused control, and next/previous item" },
-  { keys: "E", desc: "Jump keyboard focus straight into the Interactive Chart Explorer" },
-  { keys: "Arrow Keys", desc: "Jump between regions (Smart Mode) or move audio cursor (Free Mode)" },
-  { keys: "N / P (or ] / [)", desc: "Step to Next or Previous region in guided walkthrough order" },
-  { keys: "Shift + Arrow", desc: "Move cursor in larger steps in Free Mode" },
-  { keys: "Enter", desc: "Read full description and connections of focused region" },
-  { keys: "Space", desc: "Play/stop Audio Tour (or activate the focused button normally)" },
-  { keys: "M", desc: "Toggle Smart Jump Mode / Free Cursor Mode" },
-  { keys: "S", desc: "Read the AI summary aloud" },
-  { keys: "T", desc: "Run Left to Center to Right headphone stereo test" },
-  { keys: "U", desc: "Open file picker to upload a chart or diagram image" },
-  { keys: "1 / 2 / 3 / 4", desc: "Generate random Line, Bar, Pie chart, or Flowchart for testing" },
-  { keys: "R", desc: "Re-analyze the current image with Gemini AI" },
-  { keys: "C / D", desc: "Copy or Download plain-text Braille-friendly transcript" },
-  { keys: "Q / Shift + Q", desc: "Focus AI question box / ask using microphone" },
-  { keys: "V", desc: "Toggle visual bounding-box overlay" },
-  { keys: "Ctrl + V", desc: "Paste any chart screenshot from your clipboard" },
-  { keys: "Esc", desc: "Immediately silence all music and speech (or close dialogs)" },
-  { keys: "H or ?", desc: "Open this keyboard shortcuts guide" },
+  { keys: "Tab / Shift + Tab", spokenKeys: "Tab and Shift Tab", desc: "Move cleanly between every control — Voice Guide reads each one aloud" },
+  { keys: "G", spokenKeys: "G", desc: "Toggle built-in Voice Guide on or off" },
+  { keys: "I", spokenKeys: "I", desc: "Where Am I? Speaks current section, focused control, and next or previous item" },
+  { keys: "E", spokenKeys: "E", desc: "Jump keyboard focus straight into the Interactive Chart Explorer" },
+  { keys: "Arrow Keys", spokenKeys: "Arrow keys", desc: "Jump between regions in Smart Mode, or move audio cursor in Free Mode" },
+  { keys: "N / P (or ] / [)", spokenKeys: "N or P", desc: "Step to Next or Previous region in guided walkthrough order" },
+  { keys: "Shift + Arrow", spokenKeys: "Shift plus Arrow keys", desc: "Move cursor in larger steps in Free Mode" },
+  { keys: "Enter", spokenKeys: "Enter", desc: "Read full description and connections of the focused region" },
+  { keys: "Space", spokenKeys: "Space", desc: "Play or stop the Audio Tour, or activate the focused button" },
+  { keys: "M", spokenKeys: "M", desc: "Toggle between Smart Jump Mode and Free Cursor Mode" },
+  { keys: "S", spokenKeys: "S", desc: "Read the AI summary aloud" },
+  { keys: "T", spokenKeys: "T", desc: "Run Left to Center to Right headphone stereo test" },
+  { keys: "U", spokenKeys: "U", desc: "Open file picker to upload a chart or diagram image" },
+  { keys: "1 / 2 / 3 / 4", spokenKeys: "1, 2, 3, or 4", desc: "Generate random Line Chart, Bar Chart, Pie Chart, or Flowchart for testing" },
+  { keys: "R", spokenKeys: "R", desc: "Re-analyze the current image with Gemini AI" },
+  { keys: "C / D", spokenKeys: "C or D", desc: "Copy or download plain-text Braille-friendly transcript" },
+  { keys: "Q / Shift + Q", spokenKeys: "Q, or Shift plus Q", desc: "Focus AI question box, or ask using your microphone" },
+  { keys: "V", spokenKeys: "V", desc: "Toggle visual bounding-box overlay" },
+  { keys: "Ctrl + V", spokenKeys: "Control plus V", desc: "Paste any chart screenshot from your clipboard" },
+  { keys: "Esc", spokenKeys: "Escape", desc: "Immediately silence all music and speech, or close dialogs" },
+  { keys: "H / Shift + H", spokenKeys: "H to open, Shift plus H to close", desc: "Open or close this voice-guided keyboard shortcuts menu" },
 ];
 
-export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
+export function ShortcutsModal({
+  open,
+  onClose,
+  settings,
+  onAnnounce,
+  suppressFocusSpeechRef,
+}: ShortcutsModalProps) {
+  const [activeIndex, setActiveIndex] = useState<number>(-1);
   const dialogRef = useRef<HTMLDivElement | null>(null);
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const settingsRef = useRef(settings);
 
   useEffect(() => {
-    if (!open) return;
+    settingsRef.current = settings;
+  }, [settings]);
+
+  const speakShortcut = useCallback(
+    (index: number) => {
+      const s = SHORTCUTS[index];
+      if (!s) return;
+      const line = `${index + 1} of ${SHORTCUTS.length}. ${s.spokenKeys}: ${s.desc}`;
+      const progressPan = SHORTCUTS.length > 1 ? index / (SHORTCUTS.length - 1) : 0.5;
+      sonification.playFocusTick(progressPan, settingsRef.current);
+      onAnnounce(line);
+      speakText(line, { ...settingsRef.current, muted: false }, { interrupt: true });
+    },
+    [onAnnounce]
+  );
+
+  const handleCloseWithVoice = useCallback(() => {
+    if (suppressFocusSpeechRef) {
+      suppressFocusSpeechRef.current = performance.now() + 800;
+    }
+    const msg = "Keyboard shortcuts menu closed.";
+    onAnnounce(msg);
+    speakText(msg, { ...settingsRef.current, muted: false }, { interrupt: true });
+    onClose();
+  }, [onAnnounce, onClose, suppressFocusSpeechRef]);
+
+  // Smoothly scroll highlighted item into view
+  useEffect(() => {
+    if (activeIndex >= 0) {
+      itemRefs.current[activeIndex]?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    }
+  }, [activeIndex]);
+
+  useEffect(() => {
+    if (!open) {
+      setActiveIndex(-1);
+      return;
+    }
+
     previousFocusRef.current = document.activeElement as HTMLElement | null;
+    setActiveIndex(-1);
+
+    // Suppress generic VoiceNavigator button readout so our dedicated menu voice plays cleanly
+    if (suppressFocusSpeechRef) {
+      suppressFocusSpeechRef.current = performance.now() + 1200;
+    }
+
+    // Move keyboard focus directly onto the dialog container itself (not the Close button)
     const timer = setTimeout(() => {
-      closeBtnRef.current?.focus();
-    }, 10);
+      dialogRef.current?.focus();
+      const intro = `Keyboard shortcuts guide opened. ${SHORTCUTS.length} shortcuts available. Press Down Arrow for the next instruction, Up Arrow for the previous instruction, or Shift plus H to close.`;
+      onAnnounce(intro);
+      speakText(intro, { ...settingsRef.current, muted: false }, { interrupt: true });
+    }, 30);
+
+    return () => {
+      clearTimeout(timer);
+      if (suppressFocusSpeechRef) {
+        suppressFocusSpeechRef.current = performance.now() + 500;
+      }
+      previousFocusRef.current?.focus();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // Keyboard navigation inside the Shortcuts dialog
+  useEffect(() => {
+    if (!open) return;
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      // Shift + H closes the popup menu
+      if (e.shiftKey && e.key.toLowerCase() === "h") {
         e.preventDefault();
-        onClose();
+        e.stopPropagation();
+        handleCloseWithVoice();
         return;
       }
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        stopSpeaking();
+        handleCloseWithVoice();
+        return;
+      }
+
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        e.preventDefault();
+        sonification.unlock();
+        setActiveIndex((prev) => {
+          if (prev >= SHORTCUTS.length - 1) {
+            sonification.playBoundaryTick(0.95, settingsRef.current, true);
+            const endMsg = `End of shortcuts menu. That was the last instruction, ${SHORTCUTS.length} of ${SHORTCUTS.length}. Press Up Arrow to go back, Home to start over, or Shift plus H to close.`;
+            onAnnounce(endMsg);
+            speakText(endMsg, { ...settingsRef.current, muted: false }, { interrupt: true });
+            return prev;
+          }
+          const next = prev < 0 ? 0 : prev + 1;
+          speakShortcut(next);
+          return next;
+        });
+        return;
+      }
+
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        sonification.unlock();
+        setActiveIndex((prev) => {
+          if (prev <= 0) {
+            sonification.playBoundaryTick(0.05, settingsRef.current, true);
+            const startMsg =
+              prev < 0
+                ? "Beginning of shortcuts menu. Press Down Arrow to hear the first shortcut, or Shift plus H to close."
+                : "Beginning of shortcuts menu. That is the first shortcut. Press Down Arrow for the next one, or Shift plus H to close.";
+            onAnnounce(startMsg);
+            speakText(startMsg, { ...settingsRef.current, muted: false }, { interrupt: true });
+            return prev < 0 ? -1 : 0;
+          }
+          const next = prev - 1;
+          speakShortcut(next);
+          return next;
+        });
+        return;
+      }
+
+      if (e.key === "Home") {
+        e.preventDefault();
+        sonification.unlock();
+        setActiveIndex(0);
+        speakShortcut(0);
+        return;
+      }
+
+      if (e.key === "End") {
+        e.preventDefault();
+        sonification.unlock();
+        const last = SHORTCUTS.length - 1;
+        setActiveIndex(last);
+        const s = SHORTCUTS[last];
+        const msg = `End of shortcuts menu. ${last + 1} of ${SHORTCUTS.length}. ${s.spokenKeys}: ${s.desc}. Press Shift plus H to close.`;
+        onAnnounce(msg);
+        speakText(msg, { ...settingsRef.current, muted: false }, { interrupt: true });
+        return;
+      }
+
+      if (
+        (e.key === "Enter" || e.key === " ") &&
+        document.activeElement === dialogRef.current
+      ) {
+        e.preventDefault();
+        if (activeIndex >= 0) {
+          speakShortcut(activeIndex);
+        } else {
+          setActiveIndex(0);
+          speakShortcut(0);
+        }
+        return;
+      }
+
       if (e.key === "Tab" && dialogRef.current) {
         const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -67,27 +231,25 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
       }
     };
 
-    window.addEventListener("keydown", onKey);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("keydown", onKey);
-      previousFocusRef.current?.focus();
-    };
-  }, [open, onClose]);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [activeIndex, handleCloseWithVoice, onAnnounce, open, speakShortcut]);
 
   if (!open) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-      onClick={onClose}
+      onClick={handleCloseWithVoice}
     >
       <div
         ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="shortcuts-title"
-        className="w-full max-w-xl rounded-2xl border-2 border-slate-600 bg-[#0D1424] p-6 shadow-2xl"
+        aria-describedby="shortcuts-instructions"
+        className="w-full max-w-xl rounded-2xl border-2 border-slate-500 bg-[#0D1424] p-6 shadow-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
@@ -98,43 +260,84 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
             </h2>
           </div>
           <button
-            ref={closeBtnRef}
             type="button"
-            onClick={onClose}
-            aria-label="Close keyboard shortcuts guide"
+            onClick={handleCloseWithVoice}
+            aria-label="Close keyboard shortcuts guide (Shift plus H or Escape)"
             className="rounded-lg p-2 text-slate-200 hover:bg-slate-800 hover:text-white"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <p className="mt-2 text-sm text-slate-300">
-          Use Tab and Shift+Tab to move between sections, or press any single shortcut key below when not typing in a text field.
+        <p
+          id="shortcuts-instructions"
+          className="mt-2 flex items-center gap-2 text-sm text-slate-200"
+        >
+          <Volume2 className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+          <span>
+            Press <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">↓</kbd> /{" "}
+            <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">↑</kbd> to hear each shortcut ({activeIndex >= 0 ? `${activeIndex + 1} of ${SHORTCUTS.length}` : `${SHORTCUTS.length} total`}), or{" "}
+            <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">Shift+H</kbd> to close.
+          </span>
         </p>
 
-        <dl className="mt-4 max-h-[60vh] divide-y divide-slate-800 overflow-y-auto pr-1 text-sm">
-          {SHORTCUTS.map((s) => (
-            <div
-              key={s.keys}
-              className="flex items-center justify-between gap-4 py-2.5"
-            >
-              <dd className="text-slate-100">{s.desc}</dd>
-              <dt className="shrink-0">
-                <kbd className="rounded-lg border border-slate-500 bg-slate-900 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">
+        <div
+          role="list"
+          aria-label="Keyboard shortcuts list"
+          className="mt-4 max-h-[58vh] space-y-1.5 overflow-y-auto pr-1 text-sm"
+        >
+          {SHORTCUTS.map((s, idx) => {
+            const isSelected = idx === activeIndex;
+            return (
+              <div
+                key={s.keys}
+                ref={(el) => {
+                  itemRefs.current[idx] = el;
+                }}
+                role="listitem"
+                aria-current={isSelected ? "true" : undefined}
+                onClick={() => {
+                  setActiveIndex(idx);
+                  speakShortcut(idx);
+                }}
+                className={`flex cursor-pointer items-center justify-between gap-4 rounded-xl border px-3.5 py-2.5 transition ${
+                  isSelected
+                    ? "border-amber-300 bg-amber-400/20 text-white"
+                    : "border-slate-800 bg-slate-900/60 text-slate-100 hover:border-slate-600"
+                }`}
+              >
+                <span>
+                  <span className="sr-only">
+                    Shortcut {idx + 1} of {SHORTCUTS.length}:{" "}
+                  </span>
+                  {s.desc}
+                </span>
+                <kbd
+                  className={`shrink-0 rounded-lg border px-2.5 py-1 font-mono text-xs font-bold ${
+                    isSelected
+                      ? "border-amber-300 bg-amber-300 text-slate-950"
+                      : "border-slate-500 bg-slate-950 text-amber-300"
+                  }`}
+                >
                   {s.keys}
                 </kbd>
-              </dt>
-            </div>
-          ))}
-        </dl>
+              </div>
+            );
+          })}
+        </div>
 
-        <div className="mt-5 flex justify-end">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs text-slate-200">
+            {activeIndex === SHORTCUTS.length - 1
+              ? "End of shortcuts menu — press Shift+H to close."
+              : "Use Home / End to jump to the first or last shortcut."}
+          </span>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleCloseWithVoice}
             className="rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-300"
           >
-            Done Reading Shortcuts
+            Close Menu (Shift+H)
           </button>
         </div>
       </div>
