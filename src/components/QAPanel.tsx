@@ -100,7 +100,7 @@ export function QAPanel({
     <section
       id="ask-question"
       aria-labelledby="qa-heading"
-      className="flex flex-col gap-3 rounded-2xl border border-slate-600 bg-[#0D1424] p-4"
+      className="flex w-full min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-slate-600 bg-[#0D1424] p-4"
     >
       <h2
         id="qa-heading"
@@ -110,16 +110,20 @@ export function QAPanel({
         Ask Gemini About This Visual
       </h2>
 
-      {/* Suggested Questions */}
+      {/* Suggested Questions — clean horizontal row across full width */}
       {sceneGraph && sceneGraph.suggestedQuestions.length > 0 && history.length === 0 && (
-        <div role="group" aria-label="Suggested questions" className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label="Suggested questions"
+          className="grid grid-cols-1 gap-2.5 md:grid-cols-3"
+        >
           {sceneGraph.suggestedQuestions.map((q, i) => (
             <button
               key={i}
               type="button"
               disabled={disabled || isAsking}
               onClick={() => onAsk(q)}
-              className="rounded-lg border border-slate-500 bg-slate-800 px-3 py-2 text-left text-xs font-medium text-white transition hover:border-emerald-300 disabled:opacity-45"
+              className="flex h-full w-full items-center justify-start rounded-xl border border-slate-500 bg-slate-800 px-3.5 py-2.5 text-left text-xs font-medium leading-snug text-white whitespace-normal break-words transition hover:border-emerald-300 disabled:opacity-45"
             >
               {q}
             </button>
@@ -227,7 +231,7 @@ export function QAPanel({
             type="submit"
             disabled={disabled || isAsking || !question.trim()}
             aria-label="Send question to Gemini AI"
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-emerald-400 px-3.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-emerald-400 px-4 text-sm font-bold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
             <span className="sr-only sm:not-sr-only">Ask AI</span>

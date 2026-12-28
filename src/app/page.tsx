@@ -739,50 +739,54 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Two-Column Desktop Layout */}
+        {/* Desktop Workspace Layout */}
         {imageDataUrl ? (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <ExplorationCanvas
-                imageDataUrl={imageDataUrl}
-                imageName={imageName}
-                sceneGraph={sceneGraph}
-                isAnalyzing={isAnalyzing}
-                settings={settings}
-                exploreMode={exploreMode}
-                focusedRegionId={focusedRegionId}
-                onFocusRegion={setFocusedRegionId}
-                tourCursor={tourCursor}
-                onAnnounce={announce}
-              />
+          <div className="flex flex-col gap-5">
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-8">
+                <ExplorationCanvas
+                  imageDataUrl={imageDataUrl}
+                  imageName={imageName}
+                  sceneGraph={sceneGraph}
+                  isAnalyzing={isAnalyzing}
+                  settings={settings}
+                  exploreMode={exploreMode}
+                  focusedRegionId={focusedRegionId}
+                  onFocusRegion={setFocusedRegionId}
+                  tourCursor={tourCursor}
+                  onAnnounce={announce}
+                />
+              </div>
+
+              <div className="min-w-0 lg:col-span-4">
+                <AnalysisPanel
+                  sceneGraph={sceneGraph}
+                  isAnalyzing={isAnalyzing}
+                  error={analysisError}
+                  focusedRegionId={focusedRegionId}
+                  onSpeakSummary={handleSpeakSummary}
+                  onJumpToRegion={jumpToRegion}
+                  onOpenSettings={() => setSettingsOpen(true)}
+                  onRetryAnalyze={() =>
+                    void analyzeImage(imageDataUrl, imageMime, imageName)
+                  }
+                  hasImage={Boolean(imageDataUrl)}
+                  onAnnounce={announce}
+                />
+              </div>
             </div>
 
-            <div className="flex flex-col gap-4 lg:col-span-4">
-              <AnalysisPanel
-                sceneGraph={sceneGraph}
-                isAnalyzing={isAnalyzing}
-                error={analysisError}
-                focusedRegionId={focusedRegionId}
-                onSpeakSummary={handleSpeakSummary}
-                onJumpToRegion={jumpToRegion}
-                onOpenSettings={() => setSettingsOpen(true)}
-                onRetryAnalyze={() =>
-                  void analyzeImage(imageDataUrl, imageMime, imageName)
-                }
-                hasImage={Boolean(imageDataUrl)}
-                onAnnounce={announce}
-              />
-              <QAPanel
-                inputRef={qaInputRef}
-                sceneGraph={sceneGraph}
-                history={qaHistory}
-                isAsking={isAsking}
-                onAsk={handleAsk}
-                onJumpToRegionId={jumpToRegionId}
-                disabled={isAnalyzing}
-                voiceTriggerCount={voiceTriggerCount}
-              />
-            </div>
+            {/* Full-width horizontal Ask Gemini panel below explorer and analysis */}
+            <QAPanel
+              inputRef={qaInputRef}
+              sceneGraph={sceneGraph}
+              history={qaHistory}
+              isAsking={isAsking}
+              onAsk={handleAsk}
+              onJumpToRegionId={jumpToRegionId}
+              disabled={isAnalyzing}
+              voiceTriggerCount={voiceTriggerCount}
+            />
           </div>
         ) : (
           /* Accessible Empty Dropzone */
