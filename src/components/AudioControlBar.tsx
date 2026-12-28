@@ -12,6 +12,7 @@ import {
   EyeOff,
   Music2,
   Mic,
+  Contrast,
 } from "lucide-react";
 import type { AudioSettings, ExploreMode } from "@/types/scene";
 
@@ -24,6 +25,10 @@ interface AudioControlBarProps {
   onToggleTour: () => void;
   onStereoTest: () => void;
   hasImage: boolean;
+  fontScale: number;
+  onChangeFontScale: (scale: number) => void;
+  highContrast: boolean;
+  onToggleHighContrast: () => void;
 }
 
 export function AudioControlBar({
@@ -35,30 +40,43 @@ export function AudioControlBar({
   onToggleTour,
   onStereoTest,
   hasImage,
+  fontScale,
+  onChangeFontScale,
+  highContrast,
+  onToggleHighContrast,
 }: AudioControlBarProps) {
   return (
     <section
-      aria-label="Audio and navigation controls"
-      className="rounded-2xl border border-slate-700/80 bg-[#0D1424]/95 px-4 py-3 shadow-lg backdrop-blur"
+      id="audio-controls"
+      aria-labelledby="audio-controls-heading"
+      className="rounded-2xl border border-slate-600 bg-[#0D1424]/95 px-4 py-3 shadow-lg backdrop-blur"
     >
-      <div className="flex flex-wrap items-center gap-3">
+      <h2 id="audio-controls-heading" className="sr-only">
+        Audio, Display, and Navigation Controls
+      </h2>
+
+      <div className="flex flex-wrap items-center gap-2.5">
         {/* Primary Tour Button */}
         <button
           type="button"
           onClick={onToggleTour}
           disabled={!hasImage}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-45 ${
             isTourPlaying
               ? "bg-rose-500 text-white hover:bg-rose-400"
               : "bg-amber-400 text-slate-950 hover:bg-amber-300"
           }`}
           aria-pressed={isTourPlaying}
-          title="Play or stop guided musical tour (Space)"
+          aria-label={
+            isTourPlaying
+              ? "Stop guided musical audio tour (Space)"
+              : "Play guided musical audio tour (Space)"
+          }
         >
           {isTourPlaying ? (
             <>
               <Square className="h-4 w-4 fill-current" aria-hidden="true" />
-              Stop Tour
+              Stop Audio Tour
             </>
           ) : (
             <>
@@ -75,36 +93,40 @@ export function AudioControlBar({
         <button
           type="button"
           onClick={onStereoTest}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-800/80 px-3 py-2 text-sm font-medium text-slate-100 transition hover:border-sky-400 hover:bg-slate-800"
-          title="Test left, center, and right headphone panning (T)"
+          aria-label="Test left, center, and right headphone stereo balance (T)"
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-500 bg-slate-800 px-3 py-2 text-sm font-medium text-white transition hover:border-sky-300"
         >
-          <Headphones className="h-4 w-4 text-sky-400" aria-hidden="true" />
+          <Headphones className="h-4 w-4 text-sky-300" aria-hidden="true" />
           Stereo Test
-          <kbd className="hidden rounded bg-slate-900 px-1.5 py-0.5 text-[11px] font-mono text-slate-300 sm:inline">
+          <kbd className="hidden rounded bg-slate-950 px-1.5 py-0.5 text-[11px] font-mono text-slate-200 sm:inline">
             T
           </kbd>
         </button>
 
-        {/* Mode Toggle: Smart Jump vs Free Cursor */}
+        {/* Mode Toggle */}
         <button
           type="button"
           onClick={onToggleExploreMode}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-800/80 px-3 py-2 text-sm font-medium text-slate-100 transition hover:border-amber-400 hover:bg-slate-800"
           aria-pressed={exploreMode === "smart"}
-          title="Toggle keyboard arrow mode between Smart Jump and Free Cursor (M)"
+          aria-label={
+            exploreMode === "smart"
+              ? "Current keyboard navigation mode: Smart Jump. Activate to switch to Free Cursor mode (M)"
+              : "Current keyboard navigation mode: Free Cursor. Activate to switch to Smart Jump mode (M)"
+          }
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-500 bg-slate-800 px-3 py-2 text-sm font-medium text-white transition hover:border-amber-300"
         >
           {exploreMode === "smart" ? (
             <>
-              <Compass className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-              Mode: Smart Jump
+              <Compass className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+              Smart Jump Mode
             </>
           ) : (
             <>
-              <MousePointer2 className="h-4 w-4 text-amber-400" aria-hidden="true" />
-              Mode: Free Cursor
+              <MousePointer2 className="h-4 w-4 text-amber-300" aria-hidden="true" />
+              Free Cursor Mode
             </>
           )}
-          <kbd className="hidden rounded bg-slate-900 px-1.5 py-0.5 text-[11px] font-mono text-slate-300 sm:inline">
+          <kbd className="hidden rounded bg-slate-950 px-1.5 py-0.5 text-[11px] font-mono text-slate-200 sm:inline">
             M
           </kbd>
         </button>
@@ -117,11 +139,13 @@ export function AudioControlBar({
               scale: settings.scale === "pentatonic" ? "smooth" : "pentatonic",
             })
           }
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-800/80 px-3 py-2 text-sm font-medium text-slate-100 transition hover:border-purple-400 hover:bg-slate-800"
-          title="Switch between pleasant pentatonic notes and continuous smooth pitch"
+          aria-label={`Musical pitch scale is ${settings.scale}. Activate to switch to ${
+            settings.scale === "pentatonic" ? "smooth continuous pitch" : "pentatonic notes"
+          }`}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-500 bg-slate-800 px-3 py-2 text-sm font-medium text-white transition hover:border-purple-300"
         >
-          <Music2 className="h-4 w-4 text-purple-400" aria-hidden="true" />
-          {settings.scale === "pentatonic" ? "Pentatonic" : "Smooth Pitch"}
+          <Music2 className="h-4 w-4 text-purple-300" aria-hidden="true" />
+          {settings.scale === "pentatonic" ? "Pentatonic Notes" : "Smooth Pitch"}
         </button>
 
         {/* Auto-Speak Toggle */}
@@ -131,38 +155,97 @@ export function AudioControlBar({
             onUpdateSettings({ autoSpeakLabels: !settings.autoSpeakLabels })
           }
           aria-pressed={settings.autoSpeakLabels}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-medium transition ${
+          aria-label={`Automatic spoken labels are ${
+            settings.autoSpeakLabels ? "on" : "off"
+          }. Activate to toggle`}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
             settings.autoSpeakLabels
-              ? "border-sky-500/70 bg-sky-500/15 text-sky-200"
-              : "border-slate-700 bg-slate-900/60 text-slate-400 hover:text-slate-200"
+              ? "border-sky-400 bg-sky-500/20 text-sky-100"
+              : "border-slate-600 bg-slate-900 text-slate-200 hover:border-slate-400"
           }`}
-          title="Automatically speak element labels as you point or jump"
         >
           <Mic className="h-4 w-4" aria-hidden="true" />
           Speak Labels: {settings.autoSpeakLabels ? "On" : "Off"}
         </button>
 
-        {/* High-contrast visual overlay toggle */}
+        {/* Visual Overlay Toggle */}
         <button
           type="button"
           onClick={() => onUpdateSettings({ showOverlay: !settings.showOverlay })}
           aria-pressed={settings.showOverlay}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-600 bg-slate-800/80 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-400"
-          title="Show or hide highlighted region boxes over the image (V)"
+          aria-label={`${
+            settings.showOverlay ? "Hide" : "Show"
+          } highlighted region boxes over the image (V)`}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-500 bg-slate-800 px-3 py-2 text-sm font-medium text-white transition hover:border-slate-300"
         >
           {settings.showOverlay ? (
             <Eye className="h-4 w-4 text-amber-300" aria-hidden="true" />
           ) : (
-            <EyeOff className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <EyeOff className="h-4 w-4 text-slate-200" aria-hidden="true" />
           )}
-          Overlay
+          Overlay: {settings.showOverlay ? "On" : "Off"}
         </button>
 
-        {/* Right cluster: Mute + Sliders */}
+        {/* High Contrast Toggle */}
+        <button
+          type="button"
+          onClick={onToggleHighContrast}
+          aria-pressed={highContrast}
+          aria-label={`High contrast display mode is ${
+            highContrast ? "on" : "off"
+          }. Activate to toggle`}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
+            highContrast
+              ? "border-amber-300 bg-amber-300 text-slate-950"
+              : "border-slate-500 bg-slate-800 text-white hover:border-amber-300"
+          }`}
+        >
+          <Contrast className="h-4 w-4" aria-hidden="true" />
+          High Contrast
+        </button>
+
+        {/* Text Resize Controls */}
+        <div
+          role="group"
+          aria-label="Text size controls"
+          className="inline-flex items-center overflow-hidden rounded-xl border border-slate-500 bg-slate-900"
+        >
+          <button
+            type="button"
+            onClick={() => onChangeFontScale(Math.max(0.9, Number((fontScale - 0.15).toFixed(2))))}
+            disabled={fontScale <= 0.9}
+            aria-label="Decrease text size"
+            className="px-2.5 py-1.5 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-40"
+          >
+            A-
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeFontScale(1)}
+            aria-label={`Reset text size to default. Currently ${Math.round(fontScale * 100)} percent`}
+            className="border-x border-slate-600 px-2.5 py-1.5 text-xs font-mono font-bold text-slate-100 hover:bg-slate-800"
+          >
+            {Math.round(fontScale * 100)}%
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeFontScale(Math.min(1.45, Number((fontScale + 0.15).toFixed(2))))}
+            disabled={fontScale >= 1.45}
+            aria-label="Increase text size"
+            className="px-2.5 py-1.5 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-40"
+          >
+            A+
+          </button>
+        </div>
+
+        {/* Sliders + Mute */}
         <div className="ml-auto flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-300">
-            <span className="whitespace-nowrap">Music</span>
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-100">
+            <label htmlFor="music-volume-slider" className="whitespace-nowrap">
+              Music Volume
+            </label>
             <input
+              id="music-volume-slider"
               type="range"
               min={0}
               max={1}
@@ -171,17 +254,20 @@ export function AudioControlBar({
               onChange={(e) =>
                 onUpdateSettings({ musicVolume: Number(e.target.value) })
               }
+              aria-valuetext={`${Math.round(settings.musicVolume * 100)} percent`}
               className="w-20"
-              aria-label="Music volume"
             />
-            <span className="w-8 text-right font-mono text-[11px] text-slate-400">
+            <span className="w-9 text-right font-mono text-xs text-slate-200">
               {Math.round(settings.musicVolume * 100)}%
             </span>
-          </label>
+          </div>
 
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-300">
-            <span className="whitespace-nowrap">Speed</span>
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-100">
+            <label htmlFor="speech-rate-slider" className="whitespace-nowrap">
+              Speech Speed
+            </label>
             <input
+              id="speech-rate-slider"
               type="range"
               min={0.7}
               max={1.8}
@@ -190,33 +276,37 @@ export function AudioControlBar({
               onChange={(e) =>
                 onUpdateSettings({ speechRate: Number(e.target.value) })
               }
+              aria-valuetext={`${settings.speechRate.toFixed(1)} times normal speed`}
               className="w-20"
-              aria-label="Speech rate"
             />
-            <span className="w-9 text-right font-mono text-[11px] text-slate-400">
+            <span className="w-9 text-right font-mono text-xs text-slate-200">
               {settings.speechRate.toFixed(1)}x
             </span>
-          </label>
+          </div>
 
           <button
             type="button"
             onClick={() => onUpdateSettings({ muted: !settings.muted })}
             aria-pressed={settings.muted}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
+            aria-label={
               settings.muted
-                ? "border-rose-500/80 bg-rose-500/20 text-rose-200"
-                : "border-slate-600 bg-slate-800/80 text-slate-100 hover:border-slate-400"
+                ? "Unmute music and spoken descriptions"
+                : "Mute all music and spoken descriptions (Esc silences active audio)"
+            }
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-bold transition ${
+              settings.muted
+                ? "border-rose-400 bg-rose-500/25 text-rose-100"
+                : "border-slate-500 bg-slate-800 text-white hover:border-slate-300"
             }`}
-            title="Mute or unmute all music and speech (Esc stops current audio)"
           >
             {settings.muted ? (
               <>
                 <VolumeX className="h-4 w-4" aria-hidden="true" />
-                Muted
+                Sound Muted
               </>
             ) : (
               <>
-                <Volume2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                <Volume2 className="h-4 w-4 text-emerald-300" aria-hidden="true" />
                 Sound On
               </>
             )}

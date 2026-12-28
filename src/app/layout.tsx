@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ChordSight — Hear Charts & Diagrams with AI and Music",
+  title: "ChordSight — Accessible AI & Musical Chart Explorer",
   description:
-    "An accessible web application that uses Gemini Vision AI and spatial Web Audio music to help blind and low-vision users explore, hear, and understand charts, graphs, and diagrams.",
+    "An accessible web application that uses Gemini Vision AI, spatial Web Audio music, keyboard navigation, and screen-reader transcripts to help blind and low-vision users understand charts, graphs, and diagrams.",
 };
 
 export default function RootLayout({
@@ -14,13 +14,25 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#070B14] text-slate-100 antialiased selection:bg-amber-400 selection:text-slate-950">
-        <a
-          href="#main-workspace"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-amber-400 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-950 focus:outline-none focus:ring-2 focus:ring-white"
+      <body className="min-h-screen bg-[#070B14] text-slate-50 antialiased selection:bg-amber-300 selection:text-slate-950">
+        {/* Keyboard Skip Links for instant jumping with screen readers */}
+        <nav
+          aria-label="Skip navigation links"
+          className="flex flex-wrap gap-2"
         >
-          Skip to main workspace
-        </a>
+          <a href="#main-workspace" className="skip-link">
+            Skip to main workspace
+          </a>
+          <a href="#audio-controls" className="skip-link">
+            Skip to audio controls
+          </a>
+          <a href="#ai-description" className="skip-link">
+            Skip to AI description and data table
+          </a>
+          <a href="#ask-question" className="skip-link">
+            Skip to ask a question
+          </a>
+        </nav>
         {children}
       </body>
     </html>

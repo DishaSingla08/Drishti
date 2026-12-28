@@ -423,27 +423,39 @@ export function ExplorationCanvas({
     sceneGraph?.regions.find((r) => r.id === focusedRegionId) ?? null;
 
   return (
-    <div className="flex flex-col gap-3">
+    <section
+      aria-labelledby="explorer-heading"
+      className="flex flex-col gap-3"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="explorer-heading" className="text-base font-bold text-white">
+          Interactive Chart Explorer
+        </h2>
+        <p id="explorer-help" className="text-xs text-slate-200">
+          Press Arrow keys to navigate, Enter for full details, or Space for the musical tour.
+        </p>
+      </div>
+
       {/* Main Interactive Exploration Stage */}
       <div
         ref={stageRef}
         tabIndex={0}
-        role="application"
-        aria-label={`Interactive musical diagram canvas: ${
-          sceneGraph?.title || imageName
-        }. Use Arrow keys to navigate, Space to play audio tour, Enter to hear full details, or move your mouse with headphones on.`}
+        role="region"
+        aria-roledescription="interactive musical chart explorer"
+        aria-labelledby="explorer-heading"
+        aria-describedby="explorer-help"
         onKeyDown={handleKeyDown}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         onClick={handleClick}
-        className="stage-grid relative flex min-h-[380px] select-none items-center justify-center overflow-hidden rounded-2xl border-2 border-slate-700/90 bg-[#0A101E] p-3 shadow-2xl transition focus-visible:border-amber-400"
+        className="stage-grid relative flex min-h-[380px] select-none items-center justify-center overflow-hidden rounded-2xl border-2 border-slate-600 bg-[#0A101E] p-3 shadow-2xl transition focus-visible:border-amber-300"
       >
         <div className="relative inline-block max-w-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={imgRef}
             src={imageDataUrl}
-            alt={sceneGraph?.summary || `Uploaded chart or diagram named ${imageName}`}
+            alt={sceneGraph ? `${sceneGraph.title}. ${sceneGraph.summary}` : imageName}
             draggable={false}
             className="block max-h-[60vh] w-auto max-w-full rounded-xl bg-white shadow-lg"
           />
@@ -523,8 +535,8 @@ export function ExplorationCanvas({
               <p className="text-base font-semibold text-white">
                 Gemini AI is mapping regions &amp; musical data…
               </p>
-              <p className="text-xs text-slate-300">
-                You can still move your mouse to hear raw pixel contours in a second.
+              <p className="text-xs text-slate-200">
+                You can still move your mouse to hear pixel contours right away.
               </p>
             </div>
           )}
@@ -533,42 +545,43 @@ export function ExplorationCanvas({
 
       {/* Live Musical Telemetry Bar */}
       <div
+        role="status"
         aria-label="Live audio position readout"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#0D1424] px-4 py-2.5 text-sm"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-600 bg-[#0D1424] px-4 py-2.5 text-sm"
       >
         <div className="flex min-w-0 items-center gap-2.5">
           {sceneGraph ? (
-            <Sparkles className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+            <Sparkles className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
           ) : (
-            <Compass className="h-4 w-4 shrink-0 text-sky-400" aria-hidden="true" />
+            <Compass className="h-4 w-4 shrink-0 text-sky-300" aria-hidden="true" />
           )}
-          <span className="truncate font-semibold text-slate-100">
+          <span className="truncate font-semibold text-white">
             {activeLabel}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-slate-300">
+        <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-slate-100">
           <span className="inline-flex items-center gap-1.5">
-            <span className="text-slate-400">Note:</span>
-            <strong className="rounded bg-purple-500/20 px-1.5 py-0.5 text-purple-200">
+            <span className="text-slate-200">Note:</span>
+            <strong className="rounded bg-purple-500/30 px-1.5 py-0.5 text-purple-100">
               {activeNote}
             </strong>
           </span>
 
           <span className="inline-flex items-center gap-1.5">
-            <Headphones className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
-            <span className="text-slate-400">Pan:</span>
-            <strong className="text-sky-200">{describePan(activePan)}</strong>
+            <Headphones className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+            <span className="text-slate-200">Pan:</span>
+            <strong className="text-sky-100">{describePan(activePan)}</strong>
           </span>
 
           <div
             aria-hidden="true"
-            className="relative h-2 w-24 overflow-hidden rounded-full bg-slate-800"
+            className="relative h-2 w-24 overflow-hidden rounded-full bg-slate-700"
             title="Left to right stereo balance"
           >
-            <div className="absolute top-0 bottom-0 left-1/2 w-px bg-slate-600" />
+            <div className="absolute top-0 bottom-0 left-1/2 w-px bg-slate-300" />
             <div
-              className="absolute top-0 bottom-0 w-2.5 -translate-x-1/2 rounded-full bg-amber-400 transition-[left] duration-75"
+              className="absolute top-0 bottom-0 w-2.5 -translate-x-1/2 rounded-full bg-amber-300 transition-[left] duration-75"
               style={{ left: `${((activePan / 0.85 + 1) / 2) * 100}%` }}
             />
           </div>
@@ -577,21 +590,25 @@ export function ExplorationCanvas({
 
       {/* Focused Region Detail Banner */}
       {focusedRegion && (
-        <div className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-100">
+        <div
+          role="region"
+          aria-label="Currently focused region details"
+          className="rounded-xl border-2 border-amber-300/70 bg-amber-500/15 px-4 py-3 text-sm text-white"
+        >
           <div className="flex flex-wrap items-baseline gap-2">
-            <span className="rounded bg-amber-400/20 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-300">
+            <span className="rounded bg-amber-300/25 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-200">
               {focusedRegion.role.replace("_", " ")}
             </span>
             <strong className="text-base text-white">{focusedRegion.label}</strong>
             {focusedRegion.value && (
-              <span className="font-mono text-amber-300">{focusedRegion.value}</span>
+              <span className="font-mono font-bold text-amber-200">{focusedRegion.value}</span>
             )}
           </div>
           {focusedRegion.description && (
-            <p className="mt-1 text-slate-200">{focusedRegion.description}</p>
+            <p className="mt-1 text-slate-100">{focusedRegion.description}</p>
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

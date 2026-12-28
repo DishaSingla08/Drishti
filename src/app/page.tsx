@@ -74,6 +74,18 @@ export default function HomePage() {
   const [isAsking, setIsAsking] = useState(false);
   const [voiceTriggerCount, setVoiceTriggerCount] = useState(0);
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
+  const [assertiveAnnouncement, setAssertiveAnnouncement] = useState("");
+  const [fontScale, setFontScale] = useState(1);
+  const [highContrast, setHighContrast] = useState(false);
+
+  // Sync accessible display preferences to root HTML element
+  useEffect(() => {
+    document.documentElement.style.setProperty("--app-font-scale", String(fontScale));
+  }, [fontScale]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("high-contrast", highContrast);
+  }, [highContrast]);
 
   // Check server Gemini configuration + restore session key
   useEffect(() => {
@@ -103,6 +115,11 @@ export default function HomePage() {
   const announce = useCallback((msg: string) => {
     setLiveAnnouncement("");
     setTimeout(() => setLiveAnnouncement(msg), 20);
+  }, []);
+
+  const announceAssertive = useCallback((msg: string) => {
+    setAssertiveAnnouncement("");
+    setTimeout(() => setAssertiveAnnouncement(msg), 20);
   }, []);
 
   const updateSettings = useCallback((patch: Partial<AudioSettings>) => {
@@ -488,7 +505,7 @@ export default function HomePage() {
         stopSpeaking();
         setIsTourPlaying(false);
         setTourCursor(null);
-        announce("Audio silenced.");
+        announceAssertive("Audio silenced.");
         return;
       }
 
@@ -536,6 +553,7 @@ export default function HomePage() {
     return () => window.removeEventListener("keydown", onGlobalKey);
   }, [
     announce,
+    announceAssertive,
     handleSpeakSummary,
     handleStereoTest,
     handleToggleTour,
@@ -549,32 +567,36 @@ export default function HomePage() {
   const hasApiKey = hasServerKey || Boolean(sessionApiKey.trim());
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-100">
-      {/* Screen-reader live region */}
+    <div className="min-h-screen bg-[#070B14] text-slate-50">
+      {/* Screen-reader live regions: polite for navigation, assertive for urgent silence/errors */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {liveAnnouncement}
       </div>
+      <div className="sr-only" role="alert" aria-live="assertive" aria-atomic="true">
+        {assertiveAnnouncement}
+      </div>
 
       {/* Top Header */}
-      <header className="border-b border-slate-800/80 bg-[#0A101E]/90 backdrop-blur">
+      <header className="border-b border-slate-700 bg-[#0A101E]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-3.5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-sky-500 text-slate-950 shadow-lg">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-sky-400 text-slate-950 shadow-lg">
               <Headphones className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <h1 className="text-xl font-extrabold tracking-tight text-white">
                 ChordSight
               </h1>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-200">
                 Hear charts &amp; diagrams through Gemini AI and spatial music
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <nav aria-label="Primary workspace actions" className="flex flex-wrap items-center gap-2">
             <input
               ref={fileInputRef}
+              id="chart-file-upload"
               type="file"
               accept="image/png,image/jpeg,image/webp,image/gif"
               className="hidden"
@@ -588,35 +610,41 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-3.5 py-2 text-sm font-bold text-slate-950 transition hover:bg-sky-400"
+              aria-label="Upload a chart or diagram image file from your computer"
+              className="inline-flex items-center gap-2 rounded-xl bg-sky-400 px-3.5 py-2 text-sm font-bold text-slate-950 transition hover:bg-sky-300"
             >
               <Upload className="h-4 w-4" aria-hidden="true" />
-              Upload Image
+              Upload Chart Image
             </button>
 
             <button
               type="button"
               onClick={() => setShortcutsOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm font-medium text-slate-200 hover:border-sky-400"
-              title="Keyboard shortcuts (H)"
+              aria-label="Open keyboard shortcuts guide (H)"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-500 bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:border-sky-300"
             >
-              <Keyboard className="h-4 w-4 text-sky-400" aria-hidden="true" />
-              Shortcuts
+              <Keyboard className="h-4 w-4 text-sky-300" aria-hidden="true" />
+              Keyboard Shortcuts
             </button>
 
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
+              aria-label={
+                hasApiKey
+                  ? "Gemini API key is configured. Open API key settings"
+                  : "No Gemini API key configured. Open API key settings to add one"
+              }
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
                 hasApiKey
-                  ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
-                  : "border-amber-500/70 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
+                  ? "border-emerald-400 bg-emerald-500/20 text-emerald-100 hover:bg-emerald-500/30"
+                  : "border-amber-400 bg-amber-500/20 text-amber-100 hover:bg-amber-500/30"
               }`}
             >
               <KeyRound className="h-4 w-4" aria-hidden="true" />
-              {hasApiKey ? "Gemini Ready" : "Set API Key"}
+              {hasApiKey ? "Gemini Key Ready" : "Add Gemini API Key"}
             </button>
-          </div>
+          </nav>
         </div>
       </header>
 
@@ -644,14 +672,33 @@ export default function HomePage() {
           onToggleTour={handleToggleTour}
           onStereoTest={handleStereoTest}
           hasImage={Boolean(imageDataUrl)}
+          fontScale={fontScale}
+          onChangeFontScale={(next) => {
+            setFontScale(next);
+            announce(`Text size set to ${Math.round(next * 100)} percent.`);
+          }}
+          highContrast={highContrast}
+          onToggleHighContrast={() => {
+            setHighContrast((prev) => {
+              const next = !prev;
+              announce(next ? "High contrast mode turned on." : "High contrast mode turned off.");
+              return next;
+            });
+          }}
         />
 
         {/* Quick Dynamic Generator Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0A101E] px-4 py-2.5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-            <Sparkles className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-            Generate fresh dynamic test graphic (analyzed live via Gemini):
-          </div>
+        <section
+          aria-labelledby="sample-generator-heading"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-600 bg-[#0A101E] px-4 py-2.5"
+        >
+          <h2
+            id="sample-generator-heading"
+            className="flex items-center gap-2 text-xs font-bold text-slate-100"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+            Generate a fresh dynamic test chart (analyzed live by Gemini):
+          </h2>
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
@@ -665,9 +712,10 @@ export default function HomePage() {
                 key={kind}
                 type="button"
                 onClick={() => loadDynamicSample(kind)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:border-amber-400 hover:bg-slate-800"
+                aria-label={`Generate a random ${label.toLowerCase()} image and analyze it with Gemini`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-500 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-amber-300"
               >
-                <Icon className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                <Icon className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
                 {label}
               </button>
             ))}
@@ -678,18 +726,18 @@ export default function HomePage() {
                   void analyzeImage(imageDataUrl, imageMime, imageName)
                 }
                 disabled={isAnalyzing}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-sky-400 hover:text-white disabled:opacity-40"
-                title="Re-run Gemini Vision analysis on current image"
+                aria-label="Re-analyze the current chart image with Gemini AI"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-500 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:border-sky-300 disabled:opacity-45"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${isAnalyzing ? "animate-spin" : ""}`}
                   aria-hidden="true"
                 />
-                Re-analyze
+                Re-analyze Image
               </button>
             )}
           </div>
-        </div>
+        </section>
 
         {/* Two-Column Desktop Layout */}
         {imageDataUrl ? (
@@ -722,6 +770,7 @@ export default function HomePage() {
                   void analyzeImage(imageDataUrl, imageMime, imageName)
                 }
                 hasImage={Boolean(imageDataUrl)}
+                onAnnounce={announce}
               />
               <QAPanel
                 inputRef={qaInputRef}
@@ -738,7 +787,7 @@ export default function HomePage() {
         ) : (
           /* Accessible Empty Dropzone */
           <section
-            aria-label="Upload chart or diagram"
+            aria-labelledby="dropzone-heading"
             onDragOver={(e) => {
               e.preventDefault();
               setIsDraggingFile(true);
@@ -754,47 +803,62 @@ export default function HomePage() {
             }}
             className={`stage-grid flex min-h-[420px] flex-col items-center justify-center rounded-3xl border-2 border-dashed p-10 text-center transition ${
               isDraggingFile
-                ? "border-amber-400 bg-amber-400/10"
-                : "border-slate-700 bg-[#0A101E]"
+                ? "border-amber-300 bg-amber-400/15"
+                : "border-slate-500 bg-[#0A101E]"
             }`}
           >
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500/20 to-amber-400/20 ring-1 ring-slate-700">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500/25 to-amber-400/25 ring-1 ring-slate-500">
               <Upload className="h-8 w-8 text-amber-300" aria-hidden="true" />
             </div>
-            <h2 className="mt-5 text-2xl font-bold text-white">
-              Put on headphones &amp; drop any chart or diagram here
+            <h2 id="dropzone-heading" className="mt-5 text-2xl font-bold text-white">
+              Put on headphones and load any chart or diagram
             </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">
-              Upload a PNG, JPG, or WebP — or press{" "}
-              <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-100">
+              Upload a PNG, JPG, or WebP file, or press{" "}
+              <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-amber-200">
                 Ctrl + V
               </kbd>{" "}
-              to paste a screenshot. Gemini AI maps every element and ChordSight turns height into musical pitch, left-to-right into stereo panning, and shapes into distinct instrument sounds.
+              to paste a screenshot. Gemini AI maps every region, provides a Braille-ready data table and text transcript, and plays musical pitch and stereo panning across your headphones.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
+                aria-label="Choose a chart or diagram image file to analyze"
                 className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-amber-300"
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
-                Choose Chart Image
+                Choose Chart Image File
               </button>
               <button
                 type="button"
                 onClick={handleStereoTest}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-5 py-2.5 text-sm font-semibold text-slate-100 hover:border-sky-400"
+                aria-label="Test left, center, and right headphone stereo channels"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-400 bg-slate-800 px-5 py-2.5 text-sm font-semibold text-white hover:border-sky-300"
               >
-                <Headphones className="h-4 w-4 text-sky-400" aria-hidden="true" />
-                Test Left / Right Audio
+                <Headphones className="h-4 w-4 text-sky-300" aria-hidden="true" />
+                Test Left and Right Audio
               </button>
             </div>
-            <p className="mt-6 text-xs text-slate-400">
-              Want to try immediately? Use the <strong>Line Chart</strong>, <strong>Bar Chart</strong>, <strong>Pie Chart</strong>, or <strong>Flowchart</strong> buttons above to generate brand-new dynamic graphics.
+            <p className="mt-6 text-xs text-slate-200">
+              To try immediately, use the <strong>Line Chart</strong>, <strong>Bar Chart</strong>, <strong>Pie Chart</strong>, or <strong>Flowchart</strong> buttons above to generate fresh test graphics.
             </p>
           </section>
         )}
       </main>
+
+      <footer className="mt-6 border-t border-slate-700 bg-[#0A101E] px-5 py-4 text-center text-xs text-slate-200">
+        <p>
+          ChordSight supports keyboard navigation, screen readers (NVDA, JAWS, VoiceOver), refreshable Braille transcripts, high-contrast viewing, and resizable text.{" "}
+          <button
+            type="button"
+            onClick={() => setShortcutsOpen(true)}
+            className="font-semibold text-amber-300 underline hover:text-amber-200"
+          >
+            Open keyboard shortcuts guide (H)
+          </button>
+        </p>
+      </footer>
 
       <SettingsModal
         open={settingsOpen}

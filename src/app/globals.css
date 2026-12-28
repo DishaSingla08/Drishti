@@ -3,29 +3,96 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --app-font-scale: 1;
+  }
+
+  html {
+    font-size: calc(16px * var(--app-font-scale));
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #334155 #0b1120;
+    scrollbar-color: #64748b #0b1120;
   }
 
+  /* High-visibility focus indicator for keyboard and low-vision users */
   :focus-visible {
-    outline: 3px solid #fbbf24;
-    outline-offset: 2px;
+    outline: 3px solid #fde047;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px rgba(7, 11, 20, 0.9);
   }
 
   input[type="range"] {
     accent-color: #38bdf8;
     cursor: pointer;
+    min-height: 24px;
+  }
+
+  button,
+  a,
+  input {
+    min-height: 36px;
   }
 }
 
-/* Custom subtle grid backdrop for the exploration stage */
+/* Skip links visible immediately on keyboard focus */
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 12px;
+  z-index: 100;
+  border-radius: 0.75rem;
+  background: #fde047;
+  color: #020617;
+  padding: 0.65rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-decoration: underline;
+  transition: top 0.1s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Ultra high-contrast mode for low-vision users */
+html.high-contrast body {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.high-contrast header,
+html.high-contrast main section,
+html.high-contrast footer,
+html.high-contrast [role="dialog"] > div {
+  background-color: #000000 !important;
+  border-color: #fde047 !important;
+  border-width: 2px !important;
+}
+
+html.high-contrast button {
+  border-width: 2px !important;
+}
+
+html.high-contrast p,
+html.high-contrast span,
+html.high-contrast li,
+html.high-contrast td,
+html.high-contrast th,
+html.high-contrast label {
+  color: #ffffff;
+}
+
+html.high-contrast :focus-visible {
+  outline: 4px solid #ffffff !important;
+  outline-offset: 3px !important;
+}
+
+/* Subtle grid backdrop for the exploration stage */
 .stage-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -45,7 +112,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor-pulse {
-    animation: none;
+  .cursor-pulse,
+  .animate-spin,
+  .animate-pulse {
+    animation: none !important;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }
