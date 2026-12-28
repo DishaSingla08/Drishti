@@ -25,6 +25,7 @@ import { sonification } from "@/lib/sonification";
 import { speakText, stopSpeaking } from "@/lib/speech";
 import { imageSampler } from "@/lib/imageSampler";
 import { generateSampleImage, type SampleKind } from "@/lib/sampleCharts";
+import { buildAccessibleTranscript } from "@/lib/transcript";
 import { AudioControlBar } from "@/components/AudioControlBar";
 import { ExplorationCanvas } from "@/components/ExplorationCanvas";
 import { AnalysisPanel } from "@/components/AnalysisPanel";
@@ -73,6 +74,7 @@ export default function HomePage() {
   const [qaHistory, setQaHistory] = useState<QATurn[]>([]);
   const [isAsking, setIsAsking] = useState(false);
   const [voiceTriggerCount, setVoiceTriggerCount] = useState(0);
+  const [explorerFocusCount, setExplorerFocusCount] = useState(0);
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
   const [assertiveAnnouncement, setAssertiveAnnouncement] = useState("");
   const [fontScale, setFontScale] = useState(1);
@@ -199,7 +201,8 @@ export default function HomePage() {
         }
 
         setSceneGraph(data.sceneGraph);
-        const readyMsg = `${data.sceneGraph.title}. ${data.sceneGraph.summary} Found ${data.sceneGraph.regions.length} interactive regions. Press Space for the musical tour or move with Arrow keys.`;
+        setExplorerFocusCount((c) => c + 1);
+        const readyMsg = `${data.sceneGraph.title}. ${data.sceneGraph.summary} Found ${data.sceneGraph.regions.length} interactive regions. Focus is now on the chart explorer. Press Arrow keys to navigate, N and P to step through regions, or Space for the musical tour.`;
         announce(readyMsg);
         speakText(readyMsg, settings);
       } catch {
@@ -387,6 +390,38 @@ export default function HomePage() {
     [jumpToRegion, sceneGraph]
   );
 
+  const stepRegion = useCallback(
+    (direction: 1 | -1) => {
+      if (!sceneGraph || sceneGraph.regions.length === 0) {
+        const msg = "No analyzed regions yet. Upload or generate a chart first.";
+        announce(msg);
+        speakText(msg, settings);
+        return;
+      }
+      const orderIds =
+        sceneGraph.tourOrder.length > 0
+          ? sceneGraph.tourOrder
+          : sceneGraph.regions.map((r) => r.id);
+      const validIds = orderIds.filter((id) =>
+        sceneGraph.regions.some((r) => r.id === id)
+      );
+      if (validIds.length === 0) return;
+      const curIdx = focusedRegionId ? validIds.indexOf(focusedRegionId) : -1;
+      const nextIdx =
+        curIdx === -1
+          ? direction === 1
+            ? 0
+            : validIds.length - 1
+          : (curIdx + direction + validIds.length) % validIds.length;
+      const target = sceneGraph.regions.find((r) => r.id === validIds[nextIdx]);
+      if (target) {
+        jumpToRegion(target);
+        setExplorerFocusCount((c) => c + 1);
+      }
+    },
+    [announce, focusedRegionId, jumpToRegion, sceneGraph, settings]
+  );
+
   const handleAsk = useCallback(
     async (question: string) => {
       if (!imageDataUrl) return;
@@ -490,15 +525,21 @@ export default function HomePage() {
     [announce, imageDataUrl, imageMime, qaHistory, sceneGraph, sessionApiKey, settings]
   );
 
-  // Global keyboard shortcuts (desktop + headphones workflow)
+  // Global keyboard shortcuts (complete desktop + headphones keyboard-only workflow)
   useEffect(() => {
     const onGlobalKey = (e: KeyboardEvent) => {
       if (settingsOpen || shortcutsOpen) return;
       const target = e.target as HTMLElement | null;
+      const tag = target?.tagName ?? "";
       const isTyping =
-        target?.tagName === "INPUT" ||
-        target?.tagName === "TEXTAREA" ||
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
         target?.isContentEditable;
+      const isNativeInteractive =
+        tag === "BUTTON" ||
+        tag === "A" ||
+        target?.getAttribute("role") === "button";
 
       if (e.key === "Escape") {
         sonification.stopTour();
@@ -511,10 +552,76 @@ export default function HomePage() {
 
       if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
 
+      // Unlock Web Audio cleanly on any keyboard interaction (zero mouse needed)
+      sonification.unlock();
+
       const k = e.key.toLowerCase();
-      if (e.code === "Space" && imageDataUrl) {
+
+      // Let Space activate focused buttons/links natively; otherwise toggle Audio Tour
+      if (e.code === "Space") {
+        if (!isNativeInteractive && imageDataUrl) {
+          e.preventDefault();
+          handleToggleTour();
+        }
+        return;
+      }
+
+      if (k === "e") {
+        if (!imageDataUrl) {
+          announce("No chart loaded yet. Press U to upload or 1 through 4 to generate a sample chart.");
+          return;
+        }
         e.preventDefault();
-        handleToggleTour();
+        setExplorerFocusCount((c) => c + 1);
+        announce("Interactive chart explorer focused. Use Arrow keys or N and P to explore.");
+      } else if (k === "n" || e.key === "]") {
+        e.preventDefault();
+        stepRegion(1);
+      } else if (k === "p" || e.key === "[") {
+        e.preventDefault();
+        stepRegion(-1);
+      } else if (k === "u") {
+        e.preventDefault();
+        fileInputRef.current?.click();
+      } else if (k === "1") {
+        e.preventDefault();
+        loadDynamicSample("line_chart");
+      } else if (k === "2") {
+        e.preventDefault();
+        loadDynamicSample("bar_chart");
+      } else if (k === "3") {
+        e.preventDefault();
+        loadDynamicSample("pie_chart");
+      } else if (k === "4") {
+        e.preventDefault();
+        loadDynamicSample("flowchart");
+      } else if (k === "r" && imageDataUrl && !isAnalyzing) {
+        e.preventDefault();
+        void analyzeImage(imageDataUrl, imageMime, imageName);
+      } else if (k === "c" && sceneGraph) {
+        e.preventDefault();
+        const text = buildAccessibleTranscript(sceneGraph);
+        void navigator.clipboard
+          ?.writeText(text)
+          .then(() => {
+            announce("Accessible text transcript copied to clipboard.");
+            speakText("Transcript copied.", settings);
+          })
+          .catch(() => announce("Could not copy transcript."));
+      } else if (k === "d" && sceneGraph) {
+        e.preventDefault();
+        const text = buildAccessibleTranscript(sceneGraph);
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "chordsight-transcript.txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        announce("Downloaded plain text transcript.");
+        speakText("Transcript downloaded.", settings);
       } else if (k === "m") {
         e.preventDefault();
         setExploreMode((prev) => {
@@ -552,15 +659,22 @@ export default function HomePage() {
     window.addEventListener("keydown", onGlobalKey);
     return () => window.removeEventListener("keydown", onGlobalKey);
   }, [
+    analyzeImage,
     announce,
     announceAssertive,
     handleSpeakSummary,
     handleStereoTest,
     handleToggleTour,
     imageDataUrl,
+    imageMime,
+    imageName,
+    isAnalyzing,
+    loadDynamicSample,
+    sceneGraph,
     settings,
     settingsOpen,
     shortcutsOpen,
+    stepRegion,
     updateSettings,
   ]);
 
@@ -651,7 +765,8 @@ export default function HomePage() {
       {/* Main Workspace */}
       <main
         id="main-workspace"
-        className="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-5"
+        tabIndex={-1}
+        className="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-5 focus:outline-none"
       >
         {/* Persistent Audio Console */}
         <AudioControlBar
@@ -755,6 +870,7 @@ export default function HomePage() {
                 onFocusRegion={setFocusedRegionId}
                 tourCursor={tourCursor}
                 onAnnounce={announce}
+                focusRequestCount={explorerFocusCount}
               />
 
               <QAPanel

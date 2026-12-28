@@ -99,8 +99,9 @@ export function QAPanel({
   return (
     <section
       id="ask-question"
+      tabIndex={-1}
       aria-labelledby="qa-heading"
-      className="flex w-full min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-slate-600 bg-[#0D1424] p-4"
+      className="flex w-full min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-slate-600 bg-[#0D1424] p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
     >
       <h2
         id="qa-heading"

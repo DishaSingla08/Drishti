@@ -26,6 +26,9 @@ export default function RootLayout({
           <a href="#audio-controls" className="skip-link">
             Skip to audio controls
           </a>
+          <a href="#chart-explorer" className="skip-link">
+            Skip to interactive chart explorer
+          </a>
           <a href="#ai-description" className="skip-link">
             Skip to AI description and data table
           </a>

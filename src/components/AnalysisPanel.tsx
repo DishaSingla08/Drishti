@@ -80,9 +80,10 @@ export function AnalysisPanel({
     return (
       <section
         id="ai-description"
+        tabIndex={-1}
         aria-labelledby="analysis-error-heading"
         role="alert"
-        className="rounded-2xl border-2 border-amber-400 bg-amber-950/40 p-4"
+        className="rounded-2xl border-2 border-amber-400 bg-amber-950/40 p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
       >
         <div className="flex items-start gap-3">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
@@ -131,9 +132,10 @@ export function AnalysisPanel({
     return (
       <section
         id="ai-description"
+        tabIndex={-1}
         aria-labelledby="analysis-loading-heading"
         aria-busy="true"
-        className="rounded-2xl border border-slate-600 bg-[#0D1424] p-5"
+        className="rounded-2xl border border-slate-600 bg-[#0D1424] p-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
       >
         <h2
           id="analysis-loading-heading"
@@ -153,8 +155,9 @@ export function AnalysisPanel({
     return (
       <section
         id="ai-description"
+        tabIndex={-1}
         aria-labelledby="analysis-empty-heading"
-        className="rounded-2xl border border-slate-600 bg-[#0D1424] p-5 text-sm text-slate-100"
+        className="rounded-2xl border border-slate-600 bg-[#0D1424] p-5 text-sm text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
       >
         <h2
           id="analysis-empty-heading"
@@ -176,8 +179,9 @@ export function AnalysisPanel({
   return (
     <section
       id="ai-description"
+      tabIndex={-1}
       aria-labelledby="analysis-title-heading"
-      className="flex flex-col gap-4 rounded-2xl border border-slate-600 bg-[#0D1424] p-4"
+      className="flex flex-col gap-4 rounded-2xl border border-slate-600 bg-[#0D1424] p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
     >
       {/* Header + Summary */}
       <div>

@@ -25,6 +25,7 @@ interface ExplorationCanvasProps {
   onFocusRegion: (regionId: string | null) => void;
   tourCursor: { x: number; y: number; label: string; noteName: string; pan: number } | null;
   onAnnounce: (text: string) => void;
+  focusRequestCount?: number;
 }
 
 const ROLE_COLORS: Record<RegionRole, string> = {
@@ -75,11 +76,19 @@ export function ExplorationCanvas({
   onFocusRegion,
   tourCursor,
   onAnnounce,
+  focusRequestCount = 0,
 }: ExplorationCanvasProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const lastHoveredRegionRef = useRef<string | null>(null);
   const lastSpeakTimeRef = useRef<number>(0);
+
+  // Move keyboard focus directly into the chart explorer when requested or after analysis
+  useEffect(() => {
+    if (focusRequestCount > 0) {
+      stageRef.current?.focus();
+    }
+  }, [focusRequestCount]);
 
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const [telemetry, setTelemetry] = useState<CursorTelemetry>({
@@ -438,6 +447,7 @@ export function ExplorationCanvas({
 
       {/* Main Interactive Exploration Stage */}
       <div
+        id="chart-explorer"
         ref={stageRef}
         tabIndex={0}
         role="region"

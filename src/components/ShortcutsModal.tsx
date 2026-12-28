@@ -9,13 +9,20 @@ interface ShortcutsModalProps {
 }
 
 const SHORTCUTS = [
-  { keys: "Space", desc: "Play or stop the musical Audio Tour" },
+  { keys: "Tab / Shift + Tab", desc: "Move cleanly between every control, chart explorer, and panel" },
+  { keys: "E", desc: "Jump keyboard focus straight into the Interactive Chart Explorer" },
   { keys: "Arrow Keys", desc: "Jump between regions (Smart Mode) or move audio cursor (Free Mode)" },
+  { keys: "N / P (or ] / [)", desc: "Step to Next or Previous region in guided walkthrough order" },
   { keys: "Shift + Arrow", desc: "Move cursor in larger steps in Free Mode" },
   { keys: "Enter", desc: "Read full description and connections of focused region" },
+  { keys: "Space", desc: "Play/stop Audio Tour (or activate the focused button normally)" },
   { keys: "M", desc: "Toggle Smart Jump Mode / Free Cursor Mode" },
   { keys: "S", desc: "Read the AI summary aloud" },
   { keys: "T", desc: "Run Left to Center to Right headphone stereo test" },
+  { keys: "U", desc: "Open file picker to upload a chart or diagram image" },
+  { keys: "1 / 2 / 3 / 4", desc: "Generate random Line, Bar, Pie chart, or Flowchart for testing" },
+  { keys: "R", desc: "Re-analyze the current image with Gemini AI" },
+  { keys: "C / D", desc: "Copy or Download plain-text Braille-friendly transcript" },
   { keys: "Q / Shift + Q", desc: "Focus AI question box / ask using microphone" },
   { keys: "V", desc: "Toggle visual bounding-box overlay" },
   { keys: "Ctrl + V", desc: "Paste any chart screenshot from your clipboard" },

@@ -48,8 +48,9 @@ export function AudioControlBar({
   return (
     <section
       id="audio-controls"
+      tabIndex={-1}
       aria-labelledby="audio-controls-heading"
-      className="rounded-2xl border border-slate-600 bg-[#0D1424]/95 px-4 py-3 shadow-lg backdrop-blur"
+      className="rounded-2xl border border-slate-600 bg-[#0D1424]/95 px-4 py-3 shadow-lg backdrop-blur focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
     >
       <h2 id="audio-controls-heading" className="sr-only">
         Audio, Display, and Navigation Controls
