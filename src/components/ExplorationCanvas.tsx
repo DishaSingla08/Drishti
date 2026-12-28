@@ -91,6 +91,7 @@ export function ExplorationCanvas({
   }, [focusRequestCount]);
 
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
+  const [naturalSize, setNaturalSize] = useState<{ w: number; h: number } | null>(null);
   const [telemetry, setTelemetry] = useState<CursorTelemetry>({
     x: 0.5,
     y: 0.5,
@@ -102,9 +103,15 @@ export function ExplorationCanvas({
     inkIntensity: 0,
   });
 
-  // Load image into pixel sampler whenever image changes
+  // Load image into pixel sampler and read natural dimensions whenever image changes
   useEffect(() => {
     void imageSampler.load(imageDataUrl).catch(() => {});
+    const imgEl = imgRef.current;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+      setNaturalSize({ w: imgEl.naturalWidth, h: imgEl.naturalHeight });
+    } else {
+      setNaturalSize(null);
+    }
   }, [imageDataUrl]);
 
   // Stop hover drone when leaving stage or muting
@@ -438,7 +445,7 @@ export function ExplorationCanvas({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="explorer-heading" className="text-base font-bold text-white">
-          Interactive Chart Explorer
+          Interactive Explorer
         </h2>
         <p id="explorer-help" className="text-xs text-slate-200">
           Press Arrow keys to navigate, Enter for full details, or Space for the musical tour.
@@ -451,23 +458,39 @@ export function ExplorationCanvas({
         ref={stageRef}
         tabIndex={0}
         role="region"
-        aria-roledescription="interactive musical chart explorer"
+        aria-roledescription="interactive musical explorer"
         aria-labelledby="explorer-heading"
         aria-describedby="explorer-help"
         onKeyDown={handleKeyDown}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         onClick={handleClick}
-        className="stage-grid relative flex min-h-[380px] select-none items-center justify-center overflow-hidden rounded-2xl border-2 border-slate-600 bg-[#0A101E] p-3 shadow-2xl transition focus-visible:border-amber-300"
+        className="stage-grid relative flex min-h-[420px] select-none items-center justify-center overflow-hidden rounded-2xl border-2 border-slate-600 bg-[#0A101E] p-4 shadow-2xl transition focus-visible:border-amber-300"
       >
-        <div className="relative inline-block max-w-full">
+        <div
+          className="relative max-w-full"
+          style={
+            naturalSize && naturalSize.h > 0
+              ? {
+                  aspectRatio: `${naturalSize.w} / ${naturalSize.h}`,
+                  width: `min(100%, calc(64vh * ${naturalSize.w / naturalSize.h}))`,
+                }
+              : { width: "100%" }
+          }
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={imgRef}
             src={imageDataUrl}
             alt={sceneGraph ? `${sceneGraph.title}. ${sceneGraph.summary}` : imageName}
             draggable={false}
-            className="block max-h-[60vh] w-auto max-w-full rounded-xl bg-white shadow-lg"
+            onLoad={(e) => {
+              const img = e.currentTarget;
+              if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                setNaturalSize({ w: img.naturalWidth, h: img.naturalHeight });
+              }
+            }}
+            className="block h-full w-full rounded-xl bg-white shadow-lg"
           />
 
           {/* High-contrast accessible SVG region overlay */}

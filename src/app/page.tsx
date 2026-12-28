@@ -581,7 +581,7 @@ export default function HomePage() {
         }
         e.preventDefault();
         setExplorerFocusCount((c) => c + 1);
-        announce("Interactive chart explorer focused. Use Arrow keys or N and P to explore.");
+        announce("Interactive explorer focused. Use Arrow keys or N and P to explore.");
       } else if (k === "n" || e.key === "]") {
         e.preventDefault();
         stepRegion(1);

@@ -14,7 +14,7 @@ interface VoiceNavigatorProps {
 
 const SECTION_LABELS: Record<string, string> = {
   "audio-controls": "Audio and Display Controls",
-  "chart-explorer": "Interactive Chart Explorer",
+  "chart-explorer": "Interactive Explorer",
   "ai-description": "AI Description and Data Table",
   "ask-question": "Ask Gemini Questions",
 };

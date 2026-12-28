@@ -32,8 +32,8 @@ const SHORTCUTS = [
   },
   {
     keys: "E",
-    spokenText: "Press E key to jump straight into the Interactive Chart Explorer.",
-    desc: "Jump keyboard focus straight into the Interactive Chart Explorer",
+    spokenText: "Press E key to jump straight into the Interactive Explorer.",
+    desc: "Jump keyboard focus straight into the Interactive Explorer",
   },
   {
     keys: "Arrow Keys",
