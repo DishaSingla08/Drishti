@@ -373,6 +373,36 @@ export class SonificationEngine {
   }
 
   /**
+   * Soft spatial UI tick played when Tab focus moves to another control.
+   * Gently pans left-to-right based on the element's horizontal screen position.
+   */
+  public playFocusTick(xNorm: number, settings: AudioSettings): void {
+    if (settings.muted || settings.musicVolume <= 0.01) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.compressor) return;
+    const now = ctx.currentTime;
+
+    const panner = ctx.createStereoPanner();
+    panner.pan.setValueAtTime(mapXToPan(xNorm) * 0.65, now);
+
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(520 + (1 - Math.abs(xNorm - 0.5) * 2) * 80, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.065, now + 0.006);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+
+    osc.connect(env);
+    env.connect(panner);
+    panner.connect(this.compressor);
+    osc.start(now);
+    osc.stop(now + 0.065);
+  }
+
+  /**
    * Plays a brief rising double-chime when the user jumps onto a connected arrow target.
    */
   public playConnectionChime(xNorm: number, settings: AudioSettings): void {

@@ -13,6 +13,7 @@ import {
   Music2,
   Mic,
   Contrast,
+  MessageCircle,
 } from "lucide-react";
 import type { AudioSettings, ExploreMode } from "@/types/scene";
 
@@ -149,14 +150,14 @@ export function AudioControlBar({
           {settings.scale === "pentatonic" ? "Pentatonic Notes" : "Smooth Pitch"}
         </button>
 
-        {/* Auto-Speak Toggle */}
+        {/* Auto-Speak Chart Labels Toggle */}
         <button
           type="button"
           onClick={() =>
             onUpdateSettings({ autoSpeakLabels: !settings.autoSpeakLabels })
           }
           aria-pressed={settings.autoSpeakLabels}
-          aria-label={`Automatic spoken labels are ${
+          aria-label={`Automatic spoken chart labels are ${
             settings.autoSpeakLabels ? "on" : "off"
           }. Activate to toggle`}
           className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
@@ -167,6 +168,29 @@ export function AudioControlBar({
         >
           <Mic className="h-4 w-4" aria-hidden="true" />
           Speak Labels: {settings.autoSpeakLabels ? "On" : "Off"}
+        </button>
+
+        {/* Built-in Voice Navigation Guide Toggle (speaks Tab focus) */}
+        <button
+          type="button"
+          onClick={() =>
+            onUpdateSettings({ voiceGuide: !settings.voiceGuide })
+          }
+          aria-pressed={settings.voiceGuide}
+          aria-label={`Built-in Voice Guide that reads focused buttons as you press Tab is ${
+            settings.voiceGuide ? "on" : "off"
+          }. Press G to toggle. Turn off if you already use NVDA, JAWS, or VoiceOver`}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
+            settings.voiceGuide
+              ? "border-emerald-400 bg-emerald-500/20 text-emerald-100"
+              : "border-slate-600 bg-slate-900 text-slate-200 hover:border-slate-400"
+          }`}
+        >
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          Voice Guide: {settings.voiceGuide ? "On" : "Off"}
+          <kbd className="hidden rounded bg-black/25 px-1.5 py-0.5 text-[11px] font-mono sm:inline">
+            G
+          </kbd>
         </button>
 
         {/* Visual Overlay Toggle */}

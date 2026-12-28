@@ -9,7 +9,9 @@ interface ShortcutsModalProps {
 }
 
 const SHORTCUTS = [
-  { keys: "Tab / Shift + Tab", desc: "Move cleanly between every control, chart explorer, and panel" },
+  { keys: "Tab / Shift + Tab", desc: "Move cleanly between every control — Voice Guide reads each one aloud" },
+  { keys: "G", desc: "Toggle built-in Voice Guide on/off (reads buttons & sections as you Tab)" },
+  { keys: "I", desc: "Where Am I? Speaks current section, focused control, and next/previous item" },
   { keys: "E", desc: "Jump keyboard focus straight into the Interactive Chart Explorer" },
   { keys: "Arrow Keys", desc: "Jump between regions (Smart Mode) or move audio cursor (Free Mode)" },
   { keys: "N / P (or ] / [)", desc: "Step to Next or Previous region in guided walkthrough order" },

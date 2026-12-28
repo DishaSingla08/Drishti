@@ -98,6 +98,7 @@ export interface AudioSettings {
   speechVolume: number; // 0..1
   speechRate: number; // 0.6..2.0
   autoSpeakLabels: boolean;
+  voiceGuide: boolean; // built-in spoken focus readout when Tabbing through UI
   scale: MusicalScale;
   pixelSonification: boolean;
   showOverlay: boolean;
@@ -120,6 +121,7 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
   speechVolume: 0.9,
   speechRate: 1.05,
   autoSpeakLabels: true,
+  voiceGuide: true,
   scale: "pentatonic",
   pixelSonification: true,
   showOverlay: true,

@@ -32,12 +32,17 @@ import { AnalysisPanel } from "@/components/AnalysisPanel";
 import { QAPanel } from "@/components/QAPanel";
 import { SettingsModal } from "@/components/SettingsModal";
 import { ShortcutsModal } from "@/components/ShortcutsModal";
+import {
+  VoiceNavigator,
+  describeCurrentLocation,
+} from "@/components/VoiceNavigator";
 
 const SESSION_KEY_STORAGE = "chordsight_gemini_api_key";
 
 export default function HomePage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const qaInputRef = useRef<HTMLInputElement | null>(null);
+  const suppressFocusSpeechUntilRef = useRef<number>(0);
 
   const [hasServerKey, setHasServerKey] = useState(false);
   const [modelName, setModelName] = useState("gemini-3.5-flash-lite");
@@ -201,6 +206,8 @@ export default function HomePage() {
         }
 
         setSceneGraph(data.sceneGraph);
+        // Suppress automatic focus-change speech briefly so the AI summary isn't cut off
+        suppressFocusSpeechUntilRef.current = performance.now() + 900;
         setExplorerFocusCount((c) => c + 1);
         const readyMsg = `${data.sceneGraph.title}. ${data.sceneGraph.summary} Found ${data.sceneGraph.regions.length} interactive regions. Focus is now on the chart explorer. Press Arrow keys to navigate, N and P to step through regions, or Space for the musical tour.`;
         announce(readyMsg);
@@ -415,6 +422,7 @@ export default function HomePage() {
           : (curIdx + direction + validIds.length) % validIds.length;
       const target = sceneGraph.regions.find((r) => r.id === validIds[nextIdx]);
       if (target) {
+        suppressFocusSpeechUntilRef.current = performance.now() + 500;
         jumpToRegion(target);
         setExplorerFocusCount((c) => c + 1);
       }
@@ -634,6 +642,20 @@ export default function HomePage() {
           speakText(msg, settings);
           return next;
         });
+      } else if (k === "g") {
+        e.preventDefault();
+        const next = !settings.voiceGuide;
+        updateSettings({ voiceGuide: next });
+        const msg = next
+          ? "Voice Guide turned on. Focused controls will be read aloud as you press Tab."
+          : "Voice Guide turned off.";
+        announce(msg);
+        speakText(msg, { ...settings, muted: false }, { interrupt: true });
+      } else if (k === "i") {
+        e.preventDefault();
+        const location = describeCurrentLocation();
+        announce(location);
+        speakText(location, settings, { interrupt: true });
       } else if (k === "s") {
         e.preventDefault();
         handleSpeakSummary();
@@ -682,6 +704,13 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#070B14] text-slate-50">
+      {/* Built-in Voice Navigation Guide (reads focused controls as you Tab) */}
+      <VoiceNavigator
+        settings={settings}
+        onAnnounce={announce}
+        suppressUntilRef={suppressFocusSpeechUntilRef}
+      />
+
       {/* Screen-reader live regions: polite for navigation, assertive for urgent silence/errors */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {liveAnnouncement}
