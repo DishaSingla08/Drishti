@@ -115,7 +115,7 @@ export function QAPanel({
         <div
           role="group"
           aria-label="Suggested questions"
-          className="grid grid-cols-1 gap-2.5 md:grid-cols-3"
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3"
         >
           {sceneGraph.suggestedQuestions.map((q, i) => (
             <button
