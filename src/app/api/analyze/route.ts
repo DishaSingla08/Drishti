@@ -117,7 +117,7 @@ const ANALYSIS_RESPONSE_SCHEMA = {
             description:
               "Relative magnitude from 0.0 (lowest) to 1.0 (highest) used to map musical pitch.",
           },
-          box2d: {
+          box_2d: {
             type: Type.ARRAY,
             items: { type: Type.NUMBER },
             description:
@@ -130,7 +130,7 @@ const ANALYSIS_RESPONSE_SCHEMA = {
               "For diagrams/flowcharts, list the IDs of other regions this region connects/points to.",
           },
         },
-        required: ["id", "label", "role", "description", "box2d"],
+        required: ["id", "label", "role", "description", "box_2d"],
       },
     },
     series: {
@@ -254,7 +254,7 @@ export async function POST(req: Request) {
   const prompt = [
     "You are an expert accessibility guide creating a spatial audio map of a chart, graph, or diagram for a blind person using stereo headphones and a keyboard/mouse.",
     "Analyze the provided image carefully and accurately. Do NOT invent numbers that aren't supported by the visual; if a value is approximate, clearly say 'about'.",
-    "Place every region bounding box [ymin, xmin, ymax, xmax] (0 to 1000) tightly over the actual visual element (each bar, data point peak/trough, pie wedge, flowchart box, decision diamond, start/end node, title, etc.) so pointing at the image triggers the right sound and spoken label.",
+    "Place every region bounding box `box_2d` as [ymin, xmin, ymax, xmax] (0 to 1000) tightly around the ENTIRE actual visual element (full bar rectangle, full pie wedge, full flowchart box/pill/diamond, full title text, etc.) so pointing anywhere inside the element matches accurately.",
     "Aim for 5 to 18 useful, distinct regions (skip clutter or tiny duplicate ticks). For line/bar/scatter charts, populate `series` with ordered data points from left to right where `yNorm` = 0 at the bottom/lowest value and 1 at the top/highest value.",
     "For flowcharts/architecture/org diagrams, populate `connectionsTo` carefully using exact region IDs so a blind user can trace how boxes connect, and order `tourOrder` from entry point to outcome.",
     body.hint ? `Additional user context: ${body.hint}` : "",
@@ -278,7 +278,7 @@ export async function POST(req: Request) {
       config: {
         responseMimeType: "application/json",
         responseSchema: ANALYSIS_RESPONSE_SCHEMA,
-        temperature: 0.2,
+        temperature: 0,
       },
     });
 
@@ -317,7 +317,7 @@ export async function POST(req: Request) {
         ? (roleRaw as RegionRole)
         : "other";
 
-      const box = convertBox2d(r.box2d);
+      const box = convertBox2d(r.box_2d ?? r.box2d);
       const fallbackNorm = clamp01(1 - (box.y + box.h / 2));
 
       return {

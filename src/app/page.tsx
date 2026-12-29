@@ -46,6 +46,8 @@ export default function HomePage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const qaInputRef = useRef<HTMLInputElement | null>(null);
   const suppressFocusSpeechUntilRef = useRef<number>(0);
+  const analysisAbortRef = useRef<AbortController | null>(null);
+  const analysisRequestIdRef = useRef<number>(0);
 
   const [hasServerKey, setHasServerKey] = useState(false);
   const [modelName, setModelName] = useState("gemini-3.5-flash-lite");
@@ -198,6 +200,12 @@ export default function HomePage() {
       labelForSpeech: string,
       overrideKey?: string
     ) => {
+      // Cancel any previous in-flight analysis so stale boxes can NEVER land on a new image
+      analysisAbortRef.current?.abort();
+      const controller = new AbortController();
+      analysisAbortRef.current = controller;
+      const reqId = ++analysisRequestIdRef.current;
+
       sonification.stopTour();
       setIsTourPlaying(false);
       setTourCursor(null);
@@ -220,16 +228,20 @@ export default function HomePage() {
         const res = await fetch("/api/analyze", {
           method: "POST",
           headers,
+          signal: controller.signal,
           body: JSON.stringify({
             imageBase64: dataUrl,
             mimeType,
           }),
         });
+        if (reqId !== analysisRequestIdRef.current) return;
+
         const data = (await res.json()) as {
           sceneGraph?: SceneGraph;
           error?: string;
           code?: string;
         };
+        if (reqId !== analysisRequestIdRef.current) return;
 
         if (!res.ok || !data.sceneGraph) {
           setAnalysisError({
@@ -251,13 +263,17 @@ export default function HomePage() {
         const readyMsg = `${data.sceneGraph.title}. ${data.sceneGraph.summary}${takeawaysPart} Found ${data.sceneGraph.regions.length} interactive regions. Focus is now on the Interactive Explorer. Press Arrow keys to navigate, N and P to step through regions, or Space for the musical tour.`;
         announce(readyMsg);
         speakText(readyMsg, settings);
-      } catch {
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        if (reqId !== analysisRequestIdRef.current) return;
         setAnalysisError({
           message: "Network error while contacting /api/analyze.",
           code: "NETWORK_ERROR",
         });
       } finally {
-        setIsAnalyzing(false);
+        if (reqId === analysisRequestIdRef.current) {
+          setIsAnalyzing(false);
+        }
       }
     },
     [announce, sessionApiKey, settings]

@@ -103,8 +103,10 @@ export function ExplorationCanvas({
     inkIntensity: 0,
   });
 
-  // Load image into pixel sampler and read natural dimensions whenever image changes
+  // Load image into pixel sampler, reset stale cursor, and read natural dimensions whenever image changes
   useEffect(() => {
+    setCursor(null);
+    lastHoveredRegionRef.current = null;
     void imageSampler.load(imageDataUrl).catch(() => {});
     const imgEl = imgRef.current;
     if (imgEl && imgEl.complete && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
