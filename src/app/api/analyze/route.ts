@@ -254,7 +254,12 @@ export async function POST(req: Request) {
   const prompt = [
     "You are an expert accessibility guide creating a spatial audio map of a chart, graph, or diagram for a blind person using stereo headphones and a keyboard/mouse.",
     "Analyze the provided image carefully and accurately. Do NOT invent numbers that aren't supported by the visual; if a value is approximate, clearly say 'about'.",
-    "Place every region bounding box `box_2d` as [ymin, xmin, ymax, xmax] (0 to 1000) tightly around the ENTIRE actual visual element (full bar rectangle, full pie wedge, full flowchart box/pill/diamond, full title text, etc.) so pointing anywhere inside the element matches accurately.",
+    "Place every region bounding box `box_2d` as [ymin, xmin, ymax, xmax] (0 to 1000) strictly around the actual colored visual element itself:",
+    "- Bar charts: wrap ONLY the solid colored bar rectangle from its exact colored top edge down to the X-axis baseline (do NOT include the floating number above the bar or the label below it).",
+    "- Pie charts: wrap ONLY that colored wedge from its center vertex out to its outer curved arc edge (do NOT include the legend text).",
+    "- Line/scatter charts: put small tight boxes directly centered on each plotted data point dot/peak.",
+    "- Flowcharts/diagrams: wrap ONLY the full colored box, pill, or diamond shape.",
+    "- Title/legend: wrap tightly around the text block.",
     "Aim for 5 to 18 useful, distinct regions (skip clutter or tiny duplicate ticks). For line/bar/scatter charts, populate `series` with ordered data points from left to right where `yNorm` = 0 at the bottom/lowest value and 1 at the top/highest value.",
     "For flowcharts/architecture/org diagrams, populate `connectionsTo` carefully using exact region IDs so a blind user can trace how boxes connect, and order `tourOrder` from entry point to outcome.",
     body.hint ? `Additional user context: ${body.hint}` : "",

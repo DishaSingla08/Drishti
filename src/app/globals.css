@@ -161,13 +161,15 @@ html.light-theme .stage-grid {
     linear-gradient(to bottom, rgba(15, 23, 42, 0.08) 1px, transparent 1px);
 }
 
-/* Neutral inner cards, rows, and tables */
+/* Neutral inner cards, axis pills, rows, and tables */
 html.light-theme [role="status"],
 html.light-theme [role="log"] > div,
 html.light-theme [role="listitem"],
 html.light-theme table,
 html.light-theme thead,
-html.light-theme caption {
+html.light-theme caption,
+html.light-theme span[class*="bg-slate-900"],
+html.light-theme span[class*="bg-slate-800"] {
   background-color: #f1f5f9 !important;
   border-color: #64748b !important;
   color: #0f172a !important;
