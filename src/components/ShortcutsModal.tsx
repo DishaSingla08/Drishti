@@ -130,6 +130,7 @@ export function ShortcutsModal({
   suppressFocusSpeechRef,
 }: ShortcutsModalProps) {
   const [activeIndex, setActiveIndex] = useState<number>(-1);
+  const [reminder, setReminder] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -175,11 +176,13 @@ export function ShortcutsModal({
   useEffect(() => {
     if (!open) {
       setActiveIndex(-1);
+      setReminder(null);
       return;
     }
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     setActiveIndex(-1);
+    setReminder(null);
 
     // Suppress generic VoiceNavigator button readout so our dedicated menu voice plays cleanly
     if (suppressFocusSpeechRef) {
@@ -227,6 +230,7 @@ export function ShortcutsModal({
 
       if (e.key === "ArrowDown" || e.key === "ArrowRight") {
         e.preventDefault();
+        setReminder(null);
         sonification.unlock();
         setActiveIndex((prev) => {
           if (prev >= SHORTCUTS.length - 1) {
@@ -245,6 +249,7 @@ export function ShortcutsModal({
 
       if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
         e.preventDefault();
+        setReminder(null);
         sonification.unlock();
         setActiveIndex((prev) => {
           if (prev <= 0) {
@@ -312,6 +317,22 @@ export function ShortcutsModal({
           e.preventDefault();
           first.focus();
         }
+        return;
+      }
+
+      // If user presses an app shortcut while the popup is still open, remind them to close it first
+      const ignored = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "Enter", " "]);
+      if (!ignored.has(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+        e.preventDefault();
+        sonification.unlock();
+        sonification.playBoundaryTick(0.5, settingsRef.current, true);
+        const pressedLabel = e.shiftKey
+          ? `Shift plus ${e.key.toUpperCase()}`
+          : e.key.toUpperCase();
+        const msg = `The shortcuts menu is still open. Close it first by pressing Shift plus H or Escape, then press ${pressedLabel}.`;
+        setReminder(msg);
+        onAnnounce(msg);
+        speakText(msg, { ...settingsRef.current, muted: false }, { interrupt: true });
       }
     };
 
@@ -364,6 +385,15 @@ export function ShortcutsModal({
             <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">Shift+H</kbd> to close.
           </span>
         </p>
+
+        {reminder && (
+          <div
+            role="status"
+            className="mt-3 rounded-xl border border-amber-300 bg-amber-500/20 px-3.5 py-2.5 text-sm font-semibold text-amber-100"
+          >
+            {reminder}
+          </div>
+        )}
 
         <div
           role="list"
