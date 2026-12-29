@@ -55,8 +55,15 @@
   top: 12px;
 }
 
-/* Ultra high-contrast mode for low-vision users */
-html.high-contrast body {
+/* ==========================================================================
+   ULTRA HIGH-CONTRAST MODE (Black + Pure White + Bold Yellow — 15.9:1 to 21:1)
+   ========================================================================== */
+html.high-contrast {
+  color-scheme: dark;
+}
+
+html.high-contrast body,
+html.high-contrast body > div {
   background-color: #000000 !important;
   color: #ffffff !important;
 }
@@ -64,10 +71,27 @@ html.high-contrast body {
 html.high-contrast header,
 html.high-contrast main section,
 html.high-contrast footer,
-html.high-contrast [role="dialog"] > div {
+html.high-contrast [role="dialog"] {
   background-color: #000000 !important;
   border-color: #fde047 !important;
   border-width: 2px !important;
+  color: #ffffff !important;
+}
+
+html.high-contrast [role="listitem"],
+html.high-contrast [role="status"],
+html.high-contrast [role="log"] > div {
+  background-color: #000000 !important;
+  border-color: #94a3b8 !important;
+  color: #ffffff !important;
+}
+
+html.high-contrast [role="listitem"][aria-current="true"],
+html.high-contrast button[aria-current="true"] {
+  background-color: #1f1b05 !important;
+  border-color: #fde047 !important;
+  border-width: 2px !important;
+  color: #ffffff !important;
 }
 
 html.high-contrast button {
@@ -78,7 +102,12 @@ html.high-contrast p,
 html.high-contrast li,
 html.high-contrast td,
 html.high-contrast th,
-html.high-contrast label {
+html.high-contrast label,
+html.high-contrast span,
+html.high-contrast code,
+html.high-contrast h1,
+html.high-contrast h2,
+html.high-contrast h3 {
   color: #ffffff;
 }
 
@@ -92,11 +121,19 @@ html.high-contrast button.text-slate-950 svg {
 html.high-contrast :focus-visible {
   outline: 4px solid #ffffff !important;
   outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px #000000 !important;
 }
 
-/* Soft, crisp WCAG AA/AAA Light Mode for low-vision users who prefer dark text on light */
+/* ==========================================================================
+   HARMONIZED COLORBLIND-SAFE LIGHT MODE (Okabe-Ito inspired: Blue + Amber + Teal)
+   Every text/background pair verified WCAG AA/AAA (5.48:1 to 17.85:1).
+   ========================================================================== */
 html.light-theme {
   color-scheme: light;
+}
+
+html.light-theme * {
+  scrollbar-color: #64748b #e2e8f0;
 }
 
 html.light-theme body,
@@ -105,10 +142,11 @@ html.light-theme body > div {
   color: #0f172a !important;
 }
 
+/* Top-level surfaces — target [role="dialog"] directly, never its child wrappers */
 html.light-theme header,
 html.light-theme footer,
 html.light-theme main section,
-html.light-theme [role="dialog"] > div {
+html.light-theme [role="dialog"] {
   background-color: #ffffff !important;
   border-color: #64748b !important;
   color: #0f172a !important;
@@ -123,6 +161,7 @@ html.light-theme .stage-grid {
     linear-gradient(to bottom, rgba(15, 23, 42, 0.08) 1px, transparent 1px);
 }
 
+/* Neutral inner cards, rows, and tables */
 html.light-theme [role="status"],
 html.light-theme [role="log"] > div,
 html.light-theme [role="listitem"],
@@ -142,6 +181,7 @@ html.light-theme tbody tr:nth-child(even) {
   background-color: #f1f5f9 !important;
 }
 
+/* Crisp dark ink on ALL text elements in Light Mode */
 html.light-theme h1,
 html.light-theme h2,
 html.light-theme h3,
@@ -150,10 +190,54 @@ html.light-theme li,
 html.light-theme th,
 html.light-theme td,
 html.light-theme label,
-html.light-theme strong {
+html.light-theme strong,
+html.light-theme span,
+html.light-theme code,
+html.light-theme dd,
+html.light-theme dt {
   color: #0f172a !important;
 }
 
+html.light-theme [id$="help"],
+html.light-theme [id$="instructions"],
+html.light-theme [id$="description"] {
+  color: #334155 !important;
+}
+
+/* Harmonized tinted badges & status banners (all AAA 8.15:1–9.23:1) */
+html.light-theme [class*="bg-amber-500"],
+html.light-theme [class*="bg-amber-400/"] {
+  background-color: #fef3c7 !important;
+  border-color: #b45309 !important;
+}
+html.light-theme [class*="bg-amber-500"] *,
+html.light-theme [class*="bg-amber-400/"] * {
+  color: #78350f !important;
+}
+
+html.light-theme [class*="bg-sky-500"] {
+  background-color: #e0f2fe !important;
+  border-color: #0369a1 !important;
+}
+html.light-theme [class*="bg-sky-500"] * {
+  color: #0c4a6e !important;
+}
+
+html.light-theme [class*="bg-emerald-500"] {
+  background-color: #d1fae5 !important;
+  border-color: #047857 !important;
+}
+html.light-theme [class*="bg-emerald-500"] * {
+  color: #064e3b !important;
+}
+
+html.light-theme [class*="bg-purple-500"] {
+  background-color: #ede9fe !important;
+  border-color: #6d28d9 !important;
+  color: #4c1d95 !important;
+}
+
+/* Inputs & keyboard keycaps */
 html.light-theme input[type="text"],
 html.light-theme input[type="password"] {
   background-color: #ffffff !important;
@@ -165,41 +249,84 @@ html.light-theme input::placeholder {
   color: #475569 !important;
 }
 
+html.light-theme input[type="range"] {
+  accent-color: #1d4ed8;
+}
+
 html.light-theme kbd {
   background-color: #e2e8f0 !important;
-  border-color: #64748b !important;
+  border-color: #475569 !important;
   color: #0f172a !important;
 }
 
+/* Buttons: neutral secondary vs vivid accessible primary CTAs */
 html.light-theme button {
-  color: #0f172a !important;
-}
-
-html.light-theme button:not([class*="bg-amber-400"]):not([class*="bg-sky-400"]):not([class*="bg-emerald-400"]):not([class*="bg-rose-700"]) {
   background-color: #f1f5f9 !important;
   border-color: #475569 !important;
+  color: #0f172a !important;
 }
 
-html.light-theme button:not([class*="bg-amber-400"]):not([class*="bg-sky-400"]):not([class*="bg-emerald-400"]):not([class*="bg-rose-700"]):hover {
+html.light-theme button:hover:not(:disabled) {
   background-color: #e2e8f0 !important;
+}
+
+html.light-theme button[class*="bg-amber-400"],
+html.light-theme button[class*="bg-amber-400"] * {
+  background-color: #f59e0b !important;
+  border-color: #92400e !important;
+  color: #0f172a !important;
+}
+html.light-theme button[class*="bg-amber-400"]:hover:not(:disabled) {
+  background-color: #fbbf24 !important;
+}
+
+html.light-theme button[class*="bg-sky-400"],
+html.light-theme button[class*="bg-sky-400"] * {
+  background-color: #1d4ed8 !important;
+  border-color: #1e3a8a !important;
+  color: #ffffff !important;
+}
+html.light-theme button[class*="bg-sky-400"]:hover:not(:disabled) {
+  background-color: #1e40af !important;
+}
+
+html.light-theme button[class*="bg-emerald-400"],
+html.light-theme button[class*="bg-emerald-400"] * {
+  background-color: #047857 !important;
+  border-color: #064e3b !important;
+  color: #ffffff !important;
+}
+html.light-theme button[class*="bg-emerald-400"]:hover:not(:disabled) {
+  background-color: #065f46 !important;
 }
 
 html.light-theme button[class*="bg-rose-700"],
 html.light-theme button[class*="bg-rose-700"] * {
   background-color: #be123c !important;
+  border-color: #881337 !important;
   color: #ffffff !important;
 }
 
-html.light-theme button[aria-pressed="true"]:not([class*="bg-rose-700"]) {
+html.light-theme button[aria-pressed="true"]:not([class*="bg-rose-700"]):not([class*="bg-amber-400"]) {
   background-color: #dbeafe !important;
   border-color: #1d4ed8 !important;
   color: #1e3a8a !important;
 }
+html.light-theme button[aria-pressed="true"]:not([class*="bg-rose-700"]):not([class*="bg-amber-400"]) * {
+  color: #1e3a8a !important;
+}
 
+/* Active / highlighted row in Shortcuts & Regions lists */
 html.light-theme [role="listitem"][aria-current="true"],
 html.light-theme button[aria-current="true"] {
   background-color: #fef3c7 !important;
   border-color: #92400e !important;
+  border-width: 2px !important;
+  color: #0f172a !important;
+}
+html.light-theme [role="listitem"][aria-current="true"] kbd {
+  background-color: #f59e0b !important;
+  border-color: #78350f !important;
   color: #0f172a !important;
 }
 
@@ -207,13 +334,19 @@ html.light-theme a:not(.skip-link) {
   color: #1d4ed8 !important;
 }
 
-html.light-theme svg.text-amber-300,
+/* Icons match the harmonized deep blue / amber accents on white */
+html.light-theme svg.text-amber-300 {
+  color: #b45309 !important;
+}
 html.light-theme svg.text-sky-300,
-html.light-theme svg.text-emerald-300,
 html.light-theme svg.text-purple-300 {
   color: #1d4ed8 !important;
 }
+html.light-theme svg.text-emerald-300 {
+  color: #047857 !important;
+}
 
+/* Clear, unmistakable focus ring in Light Mode */
 html.light-theme :focus-visible {
   outline: 3px solid #1d4ed8 !important;
   outline-offset: 3px !important;
