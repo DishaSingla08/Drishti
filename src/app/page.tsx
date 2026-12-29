@@ -40,7 +40,7 @@ import {
   describeCurrentLocation,
 } from "@/components/VoiceNavigator";
 
-const SESSION_KEY_STORAGE = "chordsight_gemini_api_key";
+const SESSION_KEY_STORAGE = "drishti_gemini_api_key";
 
 export default function HomePage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -94,11 +94,11 @@ export default function HomePage() {
   // Restore saved visual accessibility preferences on load
   useEffect(() => {
     try {
-      const savedTheme = window.localStorage.getItem("chordsight_theme");
+      const savedTheme = window.localStorage.getItem("drishti_theme");
       if (savedTheme === "light" || savedTheme === "dark") {
         setTheme(savedTheme);
       }
-      const savedContrast = window.localStorage.getItem("chordsight_high_contrast");
+      const savedContrast = window.localStorage.getItem("drishti_high_contrast");
       if (savedContrast === "true") {
         setHighContrast(true);
       }
@@ -116,7 +116,7 @@ export default function HomePage() {
     document.documentElement.classList.toggle("light-theme", theme === "light" && !highContrast);
     document.documentElement.classList.toggle("dark", theme === "dark" || highContrast);
     try {
-      window.localStorage.setItem("chordsight_theme", theme);
+      window.localStorage.setItem("drishti_theme", theme);
     } catch {
       // ignore
     }
@@ -125,7 +125,7 @@ export default function HomePage() {
   useEffect(() => {
     document.documentElement.classList.toggle("high-contrast", highContrast);
     try {
-      window.localStorage.setItem("chordsight_high_contrast", String(highContrast));
+      window.localStorage.setItem("drishti_high_contrast", String(highContrast));
     } catch {
       // ignore
     }
@@ -696,7 +696,7 @@ export default function HomePage() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "chordsight-transcript.txt";
+        a.download = "drishti-transcript.txt";
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -821,7 +821,7 @@ export default function HomePage() {
             </div>
             <div>
               <h1 className="text-xl font-extrabold tracking-tight text-white">
-                ChordSight
+                Drishti
               </h1>
               <p className="text-xs text-slate-200">
                 Hear charts &amp; diagrams through Gemini AI and spatial music
@@ -1102,7 +1102,7 @@ export default function HomePage() {
 
       <footer className="mt-6 border-t border-slate-700 bg-[#0A101E] px-5 py-4 text-center text-xs text-slate-200">
         <p>
-          ChordSight supports keyboard navigation, screen readers (NVDA, JAWS, VoiceOver), refreshable Braille transcripts, high-contrast viewing, and resizable text.{" "}
+          Drishti supports keyboard navigation, screen readers (NVDA, JAWS, VoiceOver), refreshable Braille transcripts, high-contrast viewing, and resizable text.{" "}
           <button
             type="button"
             onClick={() => setShortcutsOpen(true)}

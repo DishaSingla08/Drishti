@@ -138,7 +138,7 @@ export function QAPanel({
           role="log"
           aria-live="polite"
           aria-busy={isAsking}
-          aria-label="Conversation with ChordSight AI"
+          aria-label="Conversation with Drishti AI"
           className="max-h-56 space-y-2.5 overflow-y-auto pr-1"
         >
           {history.map((turn) => (
@@ -151,7 +151,7 @@ export function QAPanel({
               }`}
             >
               <span className="mb-0.5 block text-[11px] font-bold uppercase tracking-wider text-slate-200">
-                {turn.role === "user" ? "Your question" : "ChordSight AI answer"}
+                {turn.role === "user" ? "Your question" : "Drishti AI answer"}
               </span>
               <p>{turn.text}</p>
               {turn.role === "assistant" && turn.focusRegionId && (

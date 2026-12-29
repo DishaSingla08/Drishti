@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ChordSight — Accessible AI & Musical Chart Explorer",
+  title: "Drishti — Accessible AI & Musical Chart Explorer",
   description:
     "An accessible web application that uses Gemini Vision AI, spatial Web Audio music, keyboard navigation, and screen-reader transcripts to help blind and low-vision users understand charts, graphs, and diagrams.",
 };

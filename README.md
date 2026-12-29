@@ -1,6 +1,6 @@
-# ChordSight — Hear Charts & Diagrams with Gemini AI and Music
+# Drishti — Hear Charts & Diagrams with Gemini AI and Music
 
-ChordSight is an accessible desktop web application built for blind and low-vision users (optimized for **desktop + headphones with mouse & keyboard**). It bridges the gap between linear 1D screen readers/Braille and 2D visual charts, graphs, and diagrams by combining:
+Drishti is an accessible desktop web application built for blind and low-vision users (optimized for **desktop + headphones with mouse & keyboard**). It bridges the gap between linear 1D screen readers/Braille and 2D visual charts, graphs, and diagrams by combining:
 
 1. **Gemini Vision AI** — Dynamically reads any uploaded, pasted, or generated chart/diagram and extracts a spoken summary, key takeaways, axes, labeled regions with bounding boxes, ordered data series, and diagram connections.
 2. **Spatial Musical Sonification (Web Audio API)** — Real-time synthesized audio (zero external sound files):
