@@ -119,7 +119,7 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
   muted: false,
   musicVolume: 0.7,
   speechVolume: 0.9,
-  speechRate: 1.05,
+  speechRate: 0.92,
   autoSpeakLabels: true,
   voiceGuide: true,
   scale: "pentatonic",

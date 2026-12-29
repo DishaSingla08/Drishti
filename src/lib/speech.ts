@@ -34,11 +34,15 @@ export function speakText(
     }
     const utterance = new SpeechSynthesisUtterance(clean);
     utterance.rate = Math.max(0.6, Math.min(2.0, settings.speechRate));
+    // Deeper, calmer low-TTS pitch matching the approved Microsoft David preview
+    utterance.pitch = 0.8;
     utterance.volume = Math.max(0, Math.min(1, settings.speechVolume));
     utterance.lang = "en-US";
 
     const voices = window.speechSynthesis.getVoices();
     const preferred =
+      voices.find((v) => v.name.toLowerCase().includes("microsoft david")) ||
+      voices.find((v) => v.name.toLowerCase().includes("david")) ||
       voices.find((v) => v.lang.startsWith("en") && v.localService) ||
       voices.find((v) => v.lang.startsWith("en"));
     if (preferred) {
