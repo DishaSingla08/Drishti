@@ -216,7 +216,7 @@ export function QAPanel({
               }
               className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition disabled:opacity-45 ${
                 isListening
-                  ? "border-rose-300 bg-rose-500 text-white animate-pulse"
+                  ? "border-rose-300 bg-rose-700 text-white animate-pulse"
                   : "border-slate-500 bg-slate-800 text-white hover:border-emerald-300"
               }`}
             >

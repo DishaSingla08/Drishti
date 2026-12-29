@@ -493,7 +493,7 @@ export function ExplorationCanvas({
             className="block h-full w-full rounded-xl bg-white shadow-lg"
           />
 
-          {/* High-contrast accessible SVG region overlay */}
+          {/* High-contrast, color-blind-safe SVG region overlay (dark outer halo pops on white charts!) */}
           {settings.showOverlay && sceneGraph && (
             <svg
               aria-hidden="true"
@@ -508,37 +508,76 @@ export function ExplorationCanvas({
                   if (!target) return null;
                   const isHighlighted =
                     focusedRegionId === r.id || focusedRegionId === target.id;
+                  const x1 = (r.box.x + r.box.w / 2) * 1000;
+                  const y1 = (r.box.y + r.box.h / 2) * 1000;
+                  const x2 = (target.box.x + target.box.w / 2) * 1000;
+                  const y2 = (target.box.y + target.box.h / 2) * 1000;
                   return (
-                    <line
-                      key={`${r.id}->${target.id}`}
-                      x1={(r.box.x + r.box.w / 2) * 1000}
-                      y1={(r.box.y + r.box.h / 2) * 1000}
-                      x2={(target.box.x + target.box.w / 2) * 1000}
-                      y2={(target.box.y + target.box.h / 2) * 1000}
-                      stroke={isHighlighted ? "#FBBF24" : "#38BDF8"}
-                      strokeOpacity={isHighlighted ? 0.9 : 0.35}
-                      strokeWidth={isHighlighted ? 5 : 2.5}
-                      strokeDasharray={isHighlighted ? undefined : "10 8"}
-                    />
+                    <g key={`${r.id}->${target.id}`}>
+                      {/* Dark outer halo for contrast on light images */}
+                      <line
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        stroke="#020617"
+                        strokeOpacity={isHighlighted ? 0.9 : 0.45}
+                        strokeWidth={isHighlighted ? 9 : 5}
+                        strokeDasharray={isHighlighted ? undefined : "12 8"}
+                      />
+                      <line
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        stroke={isHighlighted ? "#FDE047" : "#0284C7"}
+                        strokeOpacity={isHighlighted ? 1 : 0.85}
+                        strokeWidth={isHighlighted ? 5 : 2.5}
+                        strokeDasharray={isHighlighted ? undefined : "12 8"}
+                      />
+                    </g>
                   );
                 })
               )}
 
-              {/* Bounding boxes */}
+              {/* Bounding boxes with double halo + color-blind-safe dash patterns */}
               {sceneGraph.regions.map((r) => {
                 const isFocused = r.id === focusedRegionId;
-                const color = ROLE_COLORS[r.role] || "#38BDF8";
+                const color = ROLE_COLORS[r.role] || "#0284C7";
+                const dash = isFocused
+                  ? undefined
+                  : r.role === "decision"
+                  ? "10 6"
+                  : r.role === "title" || r.role === "axis" || r.role === "legend"
+                  ? "4 6"
+                  : r.role === "edge"
+                  ? "12 6 3 6"
+                  : undefined;
                 return (
                   <g key={r.id}>
+                    {/* Dark outer halo guarantees high contrast over white chart backgrounds */}
                     <rect
                       x={r.box.x * 1000}
                       y={r.box.y * 1000}
                       width={r.box.w * 1000}
                       height={r.box.h * 1000}
                       rx={10}
-                      fill={isFocused ? `${color}38` : `${color}14`}
-                      stroke={isFocused ? "#FBBF24" : color}
-                      strokeWidth={isFocused ? 6 : 2}
+                      fill={isFocused ? "rgba(253, 224, 71, 0.22)" : `${color}12`}
+                      stroke="#020617"
+                      strokeOpacity={isFocused ? 0.95 : 0.72}
+                      strokeWidth={isFocused ? 10 : 5}
+                      strokeDasharray={dash}
+                    />
+                    <rect
+                      x={r.box.x * 1000}
+                      y={r.box.y * 1000}
+                      width={r.box.w * 1000}
+                      height={r.box.h * 1000}
+                      rx={10}
+                      fill="none"
+                      stroke={isFocused ? "#FDE047" : color}
+                      strokeWidth={isFocused ? 5.5 : 2.5}
+                      strokeDasharray={dash}
                     />
                   </g>
                 );

@@ -14,6 +14,8 @@ import {
   Mic,
   Contrast,
   MessageCircle,
+  Sun,
+  Moon,
 } from "lucide-react";
 import type { AudioSettings, ExploreMode } from "@/types/scene";
 
@@ -28,6 +30,8 @@ interface AudioControlBarProps {
   hasImage: boolean;
   fontScale: number;
   onChangeFontScale: (scale: number) => void;
+  theme: "dark" | "light";
+  onToggleTheme: () => void;
   highContrast: boolean;
   onToggleHighContrast: () => void;
 }
@@ -43,6 +47,8 @@ export function AudioControlBar({
   hasImage,
   fontScale,
   onChangeFontScale,
+  theme,
+  onToggleTheme,
   highContrast,
   onToggleHighContrast,
 }: AudioControlBarProps) {
@@ -65,7 +71,7 @@ export function AudioControlBar({
           disabled={!hasImage}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-45 ${
             isTourPlaying
-              ? "bg-rose-500 text-white hover:bg-rose-400"
+              ? "bg-rose-700 text-white hover:bg-rose-600"
               : "bg-amber-400 text-slate-950 hover:bg-amber-300"
           }`}
           aria-pressed={isTourPlaying}
@@ -209,6 +215,32 @@ export function AudioControlBar({
             <EyeOff className="h-4 w-4 text-slate-200" aria-hidden="true" />
           )}
           Overlay: {settings.showOverlay ? "On" : "Off"}
+        </button>
+
+        {/* Light / Dark Theme Toggle */}
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-pressed={theme === "light"}
+          aria-label={`Current color theme is ${theme}. Activate to switch to ${
+            theme === "light" ? "Dark Mode" : "Light Mode"
+          } (L)`}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-500 bg-slate-800 px-3 py-2 text-sm font-semibold text-white transition hover:border-sky-300"
+        >
+          {theme === "light" ? (
+            <>
+              <Sun className="h-4 w-4 text-amber-300" aria-hidden="true" />
+              Light Mode
+            </>
+          ) : (
+            <>
+              <Moon className="h-4 w-4 text-sky-300" aria-hidden="true" />
+              Dark Mode
+            </>
+          )}
+          <kbd className="hidden rounded bg-black/25 px-1.5 py-0.5 text-[11px] font-mono sm:inline">
+            L
+          </kbd>
         </button>
 
         {/* High Contrast Toggle */}

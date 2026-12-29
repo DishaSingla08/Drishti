@@ -106,6 +106,11 @@ const SHORTCUTS = [
     desc: "Toggle visual bounding-box overlay",
   },
   {
+    keys: "L",
+    spokenText: "Press L key to switch between Light Mode and Dark Mode.",
+    desc: "Switch between Light Mode and Dark Mode",
+  },
+  {
     keys: "Ctrl + V",
     spokenText: "Press Control plus V to paste any chart screenshot from your clipboard.",
     desc: "Paste any chart screenshot from your clipboard",

@@ -83,7 +83,24 @@ export default function HomePage() {
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
   const [assertiveAnnouncement, setAssertiveAnnouncement] = useState("");
   const [fontScale, setFontScale] = useState(1);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [highContrast, setHighContrast] = useState(false);
+
+  // Restore saved visual accessibility preferences on load
+  useEffect(() => {
+    try {
+      const savedTheme = window.localStorage.getItem("chordsight_theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        setTheme(savedTheme);
+      }
+      const savedContrast = window.localStorage.getItem("chordsight_high_contrast");
+      if (savedContrast === "true") {
+        setHighContrast(true);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   // Sync accessible display preferences to root HTML element
   useEffect(() => {
@@ -91,7 +108,22 @@ export default function HomePage() {
   }, [fontScale]);
 
   useEffect(() => {
+    document.documentElement.classList.toggle("light-theme", theme === "light" && !highContrast);
+    document.documentElement.classList.toggle("dark", theme === "dark" || highContrast);
+    try {
+      window.localStorage.setItem("chordsight_theme", theme);
+    } catch {
+      // ignore
+    }
+  }, [theme, highContrast]);
+
+  useEffect(() => {
     document.documentElement.classList.toggle("high-contrast", highContrast);
+    try {
+      window.localStorage.setItem("chordsight_high_contrast", String(highContrast));
+    } catch {
+      // ignore
+    }
   }, [highContrast]);
 
   // Check server Gemini configuration + restore session key
@@ -665,6 +697,17 @@ export default function HomePage() {
       } else if (k === "v") {
         e.preventDefault();
         updateSettings({ showOverlay: !settings.showOverlay });
+      } else if (k === "l") {
+        e.preventDefault();
+        setHighContrast(false);
+        setTheme((prev) => {
+          const next = prev === "dark" ? "light" : "dark";
+          const msg =
+            next === "light" ? "Light mode turned on." : "Dark mode turned on.";
+          announce(msg);
+          speakText(msg, settings, { interrupt: true });
+          return next;
+        });
       } else if (k === "q") {
         e.preventDefault();
         if (e.shiftKey) {
@@ -825,6 +868,17 @@ export default function HomePage() {
           onChangeFontScale={(next) => {
             setFontScale(next);
             announce(`Text size set to ${Math.round(next * 100)} percent.`);
+          }}
+          theme={theme}
+          onToggleTheme={() => {
+            setHighContrast(false);
+            setTheme((prev) => {
+              const next = prev === "dark" ? "light" : "dark";
+              announce(
+                next === "light" ? "Light mode turned on." : "Dark mode turned on."
+              );
+              return next;
+            });
           }}
           highContrast={highContrast}
           onToggleHighContrast={() => {
