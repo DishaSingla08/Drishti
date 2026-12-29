@@ -25,7 +25,10 @@ import { sonification } from "@/lib/sonification";
 import { speakText, stopSpeaking } from "@/lib/speech";
 import { imageSampler } from "@/lib/imageSampler";
 import { generateSampleImage, type SampleKind } from "@/lib/sampleCharts";
-import { buildAccessibleTranscript } from "@/lib/transcript";
+import {
+  buildAccessibleTranscript,
+  buildTakeawaysSpeech,
+} from "@/lib/transcript";
 import { AudioControlBar } from "@/components/AudioControlBar";
 import { ExplorationCanvas } from "@/components/ExplorationCanvas";
 import { AnalysisPanel } from "@/components/AnalysisPanel";
@@ -238,10 +241,14 @@ export default function HomePage() {
         }
 
         setSceneGraph(data.sceneGraph);
-        // Suppress automatic focus-change speech briefly so the AI summary isn't cut off
-        suppressFocusSpeechUntilRef.current = performance.now() + 900;
+        // Suppress automatic focus-change speech briefly so the AI summary & takeaways aren't cut off
+        suppressFocusSpeechUntilRef.current = performance.now() + 1200;
         setExplorerFocusCount((c) => c + 1);
-        const readyMsg = `${data.sceneGraph.title}. ${data.sceneGraph.summary} Found ${data.sceneGraph.regions.length} interactive regions. Focus is now on the chart explorer. Press Arrow keys to navigate, N and P to step through regions, or Space for the musical tour.`;
+        const takeawaysPart =
+          data.sceneGraph.keyTakeaways.length > 0
+            ? ` ${buildTakeawaysSpeech(data.sceneGraph)}`
+            : "";
+        const readyMsg = `${data.sceneGraph.title}. ${data.sceneGraph.summary}${takeawaysPart} Found ${data.sceneGraph.regions.length} interactive regions. Focus is now on the Interactive Explorer. Press Arrow keys to navigate, N and P to step through regions, or Space for the musical tour.`;
         announce(readyMsg);
         speakText(readyMsg, settings);
       } catch {
@@ -395,7 +402,25 @@ export default function HomePage() {
       speakText(msg, settings);
       return;
     }
-    const text = `${sceneGraph.title}. ${sceneGraph.summary}`;
+    const takeawaysPart =
+      sceneGraph.keyTakeaways.length > 0
+        ? ` ${buildTakeawaysSpeech(sceneGraph)}`
+        : "";
+    const text = `${sceneGraph.title}. ${sceneGraph.summary}${takeawaysPart}`;
+    announce(text);
+    speakText(text, settings);
+  }, [announce, imageDataUrl, sceneGraph, settings]);
+
+  const handleSpeakTakeaways = useCallback(() => {
+    if (!sceneGraph) {
+      const msg = imageDataUrl
+        ? "No key takeaways yet. Wait for Gemini AI analysis to finish."
+        : "Upload a chart or diagram first.";
+      announce(msg);
+      speakText(msg, settings);
+      return;
+    }
+    const text = buildTakeawaysSpeech(sceneGraph);
     announce(text);
     speakText(text, settings);
   }, [announce, imageDataUrl, sceneGraph, settings]);
@@ -691,6 +716,9 @@ export default function HomePage() {
       } else if (k === "s") {
         e.preventDefault();
         handleSpeakSummary();
+      } else if (k === "k") {
+        e.preventDefault();
+        handleSpeakTakeaways();
       } else if (k === "t") {
         e.preventDefault();
         handleStereoTest();
@@ -733,6 +761,7 @@ export default function HomePage() {
     announce,
     announceAssertive,
     handleSpeakSummary,
+    handleSpeakTakeaways,
     handleStereoTest,
     handleToggleTour,
     imageDataUrl,
@@ -981,6 +1010,7 @@ export default function HomePage() {
                 error={analysisError}
                 focusedRegionId={focusedRegionId}
                 onSpeakSummary={handleSpeakSummary}
+                onSpeakTakeaways={handleSpeakTakeaways}
                 onJumpToRegion={jumpToRegion}
                 onOpenSettings={() => setSettingsOpen(true)}
                 onRetryAnalyze={() =>

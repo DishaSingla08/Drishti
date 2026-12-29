@@ -67,8 +67,13 @@ const SHORTCUTS = [
   },
   {
     keys: "S",
-    spokenText: "Press S key to hear the AI summary read aloud.",
-    desc: "Read the AI summary aloud",
+    spokenText: "Press S key to hear the AI summary and key takeaways read aloud.",
+    desc: "Read the AI summary and key takeaways aloud",
+  },
+  {
+    keys: "K",
+    spokenText: "Press K key to hear just the key takeaways read aloud.",
+    desc: "Read the key takeaways aloud",
   },
   {
     keys: "T",

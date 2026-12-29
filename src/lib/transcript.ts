@@ -77,3 +77,17 @@ export function buildAccessibleTranscript(scene: SceneGraph): string {
 
   return lines.join("\n");
 }
+
+/**
+ * Formats key takeaways as natural, easy-to-follow spoken text.
+ */
+export function buildTakeawaysSpeech(scene: SceneGraph): string {
+  if (!scene.keyTakeaways || scene.keyTakeaways.length === 0) {
+    return "No key takeaways were listed for this visual.";
+  }
+  const items = scene.keyTakeaways.map((tip, idx) => {
+    const clean = tip.trim().replace(/[.]+$/, "");
+    return `Takeaway ${idx + 1}: ${clean}.`;
+  });
+  return `Key takeaways. ${items.join(" ")}`;
+}

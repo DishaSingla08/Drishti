@@ -22,6 +22,7 @@ interface AnalysisPanelProps {
   error: { message: string; code?: string } | null;
   focusedRegionId: string | null;
   onSpeakSummary: () => void;
+  onSpeakTakeaways: () => void;
   onJumpToRegion: (region: SceneRegion) => void;
   onOpenSettings: () => void;
   onRetryAnalyze: () => void;
@@ -35,6 +36,7 @@ export function AnalysisPanel({
   error,
   focusedRegionId,
   onSpeakSummary,
+  onSpeakTakeaways,
   onJumpToRegion,
   onOpenSettings,
   onRetryAnalyze,
@@ -265,9 +267,20 @@ export function AnalysisPanel({
       {/* Key Takeaways */}
       {sceneGraph.keyTakeaways.length > 0 && (
         <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-amber-200">
-            Key Takeaways
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-amber-200">
+              Key Takeaways
+            </h3>
+            <button
+              type="button"
+              onClick={onSpeakTakeaways}
+              aria-label="Read key takeaways aloud (K)"
+              className="inline-flex items-center gap-1 rounded-lg border border-amber-400/70 bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-100 transition hover:bg-amber-500/25"
+            >
+              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Read Takeaways (K)
+            </button>
+          </div>
           <ul className="mt-2 space-y-1.5 text-sm text-slate-100">
             {sceneGraph.keyTakeaways.map((tip, i) => (
               <li key={i} className="flex gap-2">
