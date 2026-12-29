@@ -816,15 +816,18 @@ export default function HomePage() {
       <header className="border-b border-slate-700 bg-[#0A101E]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-3.5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-sky-400 text-slate-950 shadow-lg">
-              <Headphones className="h-5 w-5" aria-hidden="true" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/drishti-icon.png"
+              alt="Drishti logo: an eye formed by a line graph and soundwaves"
+              className="h-11 w-11 shrink-0 rounded-xl border border-slate-600/80 bg-[#0E1629] object-cover shadow-lg"
+            />
             <div>
               <h1 className="text-xl font-extrabold tracking-tight text-white">
                 Drishti
               </h1>
               <p className="text-xs text-slate-200">
-                Hear charts &amp; diagrams through Gemini AI and spatial music
+                From pixels to perception — charts &amp; diagrams through AI and music
               </p>
             </div>
           </div>

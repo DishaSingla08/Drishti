@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Drishti — Accessible AI & Musical Chart Explorer",
+  title: "Drishti — From Pixels to Perception",
   description:
-    "An accessible web application that uses Gemini Vision AI, spatial Web Audio music, keyboard navigation, and screen-reader transcripts to help blind and low-vision users understand charts, graphs, and diagrams.",
+    "Drishti: from pixels to perception. An accessible web application using Gemini Vision AI, spatial Web Audio music, keyboard navigation, and screen-reader transcripts to help blind and low-vision users understand charts, graphs, and diagrams.",
 };
 
 export default function RootLayout({

@@ -1,4 +1,8 @@
-# Drishti — Hear Charts & Diagrams with Gemini AI and Music
+<p align="center">
+  <img src="public/drishti-logo.jpg" alt="Drishti — From pixels to perception." width="320" />
+</p>
+
+# Drishti — From Pixels to Perception
 
 Drishti is an accessible desktop web application built for blind and low-vision users (optimized for **desktop + headphones with mouse & keyboard**). It bridges the gap between linear 1D screen readers/Braille and 2D visual charts, graphs, and diagrams by combining:
 
